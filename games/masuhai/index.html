@@ -16,6 +16,8 @@
 body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-gradient(70% 40% at 100% 22%,#2438c080,transparent),linear-gradient(#110d3c,#25104f 60%,#0e0b30);-webkit-user-select:none;user-select:none}
 .app{height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column;gap:10px;overflow-y:auto;
   padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 14px)}
+.start{padding-bottom:0}
+.start .act{padding-bottom:calc(env(safe-area-inset-bottom) + 14px)!important}
 .app>*{flex-shrink:0}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
 .top>*{height:44px;display:flex;align-items:center;padding:0 8px;color:inherit;text-decoration:none}
@@ -107,9 +109,9 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
 .card .btns{display:grid;gap:12px;margin-top:14px}
 .card .btns.h{grid-template-columns:1fr 1fr}
 /* 開始画面 */
-.start h1{--c:var(--pink);font-size:56px;line-height:1.2;margin:2vh 0 12px;padding-left:4px}
+.start h1{--c:var(--pink);font-size:56px;line-height:1.2;margin:0 0 6px;padding-left:4px}
 .start ol{margin:0 0 20px;padding-left:1.5em;font-size:16px;line-height:1.65}
-.start .act{position:sticky;bottom:0;padding:6px 2px 2px}
+.start .act{position:sticky;bottom:0;margin-top:auto;padding:14px 2px 2px;background:linear-gradient(transparent,#150d42 14px)}
 .start .act .big:not(:disabled){background:#4a4228}
 .start p{margin:0 0 10px;font-size:15px;line-height:1.6}
 .rate{--c:var(--yellow);background:var(--panel);padding:12px 16px 4px;margin:0 2px 14px}
@@ -137,18 +139,18 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
 <main class="app start" id="start">
   <div class="top"><a href="../../">ホーム</a></div>
   <h1 class="glow">マスハイ</h1>
+  <p id="need"></p>
+  <div class="who" id="who"></div>
+  <div class="rate tube"><label for="rate">溜まり分1につき<b id="rv" class="glow"></b></label>
+    <input type="range" id="rate" min="1" max="4" step="1">
+    <div class="ticks" aria-hidden="true"><span>0.25</span><span>0.5</span><span>0.75</span><span>1</span></div>
+    <p id="est"></p></div>
   <ol>
     <li>番が来たら、最低3マス掘る</li>
     <li>そのあとは、溜まり分を飲んで降りるか、まだ掘るか選ぶ</li>
     <li>解放を掘ったら、溜まり分の3倍を飲んで交代</li>
     <li>64マス掘り切って、飲んだ量が一番少ない人の勝ち</li>
   </ol>
-  <div class="rate tube"><label for="rate">溜まり分1につき<b id="rv" class="glow"></b></label>
-    <input type="range" id="rate" min="1" max="4" step="1">
-    <div class="ticks" aria-hidden="true"><span>0.25</span><span>0.5</span><span>0.75</span><span>1</span></div>
-    <p id="est"></p></div>
-  <p id="need"></p>
-  <div class="who" id="who"></div>
   <div class="act"><button class="big tube" id="go"></button></div>
 </main>
 
