@@ -6,6 +6,7 @@
 <title>マスハイ</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e0b30">
 <link rel="icon" href="../../icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,57 +20,57 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
 .top{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
 .top>*{height:44px;display:flex;align-items:center;padding:0 8px;color:inherit;text-decoration:none}
 .cup{height:.9em;width:auto;vertical-align:-.12em;margin:0 .12em;overflow:visible}
-/* 2人の溜まり分。番の人だけ点灯する */
+/* プレイヤー。枠の中は飲んだ量（確定）、枠の下は溜まり分（まだ飲んでいない） */
 .pls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pl{--c:var(--yellow);padding:8px 12px 7px;background:var(--panel)}
-.pl:not(.on){border-color:var(--off);box-shadow:none;color:var(--soft)}
-.pl .hd{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
-.pl .nm{min-width:0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl .ln{display:flex;align-items:baseline}
-.pl b{font-family:var(--neon);font-weight:800;font-size:38px;line-height:1.15}
-.pl .eq{font-size:16px;font-weight:700;margin-left:8px;white-space:nowrap}
-.pl .tot{font-size:13px;white-space:nowrap}
-.pl b.up{animation:pop .35s}
-@keyframes pop{40%{transform:scale(1.25)}}
-.msg{min-height:58px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 4px}
-.msg strong{--c:var(--pink);font-size:23px;line-height:1.3}
+.pl{padding:7px 12px 6px;background:var(--panel)}
+.pl:not(.on){border-color:color-mix(in srgb,var(--c) 38%,var(--panel));box-shadow:none}
+.pl .nm{font-size:14px;font-weight:700;color:color-mix(in srgb,var(--c) 60%,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .dk{display:flex;align-items:baseline;justify-content:space-between;font-size:13px}
+.pl .dk b{font-family:var(--neon);font-weight:800;font-size:25px;line-height:1.25;white-space:nowrap}
+.st{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:13px;padding-top:5px;white-space:nowrap}
+.st b{font-size:34px;line-height:1.1}
+.st b.up{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.3)}}
+.st .eq{font-size:15px;font-weight:700}
+.pc{color:color-mix(in srgb,var(--c) 60%,#fff)}
+.msg{min-height:50px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 4px}
+.msg strong{font-size:23px;line-height:1.3}
 .msg span{font-size:14px;line-height:1.4}
 /* 盤。未開封は点灯、掘ると消えて数字だけ光る */
-.board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(100%,calc(100dvh - 345px));min-width:min(100%,290px);margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(100%,calc(100dvh - 352px));min-width:min(100%,290px);margin:0 auto;container-type:inline-size}
 .t{aspect-ratio:1;position:relative;min-width:0;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:var(--neon);font-weight:800;line-height:1}
 .t.shut{background:#43229a;border:2px solid #c79bff;box-shadow:0 0 6px #9a4dffb0,inset 0 0 8px #b06bff90}
 .t.shut:active{background:#7a3ce0}
-.t.shown{font-size:10px;text-align:center;background:#4a3a10;border-color:#fff0a0;box-shadow:0 0 8px var(--yellow)}
-.t.open{background:#0b0826;box-shadow:inset 0 0 0 1px #2e2562;font-size:clamp(13px,4vw,18px)}
+.t.shown{font-size:11px;text-align:center;color:color-mix(in srgb,var(--c,#fff) 55%,#fff);background:#4a3a10;border-color:#fff0a0;box-shadow:0 0 8px var(--yellow)}
+.t.open{background:#0b0826;box-shadow:inset 0 0 0 1px #2e2562;font-size:4.7cqw}
 .t.open i{font-style:normal;position:absolute}
-.t.open .a{top:11%;left:13%;color:#ff8ebb;text-shadow:0 0 7px var(--pink)}
-.t.open .b{bottom:11%;right:13%;color:#8ceaff;text-shadow:0 0 7px var(--cyan)}
+.t.open .a{top:11%;left:13%;color:color-mix(in srgb,var(--p0) 62%,#fff);text-shadow:0 0 7px var(--p0)}
+.t.open .b{bottom:11%;right:13%;color:color-mix(in srgb,var(--p1) 62%,#fff);text-shadow:0 0 7px var(--p1)}
 .t.open .z{opacity:.4;text-shadow:none}
 .t.now{box-shadow:0 0 0 2.5px #fff0a0,0 0 14px var(--yellow);z-index:1;animation:off .4s}
 @keyframes off{0%{background:#fff}25%{background:#43229a}40%{background:#e9d0ff}}
-.key{display:flex;justify-content:center;gap:18px;font-size:13px;font-weight:600}
-.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#ff8ebb;box-shadow:0 0 8px var(--pink)}
-.key .o i{background:#8ceaff;box-shadow:0 0 8px var(--cyan)}
+.key{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 14px;font-size:13px;font-weight:600}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c);box-shadow:0 0 8px var(--c)}
 .act{margin-top:auto}
 /* ボタン。光っていれば押せる */
-.big{--c:var(--pink);width:100%;min-height:56px;border-radius:16px;background:#3a0f48;font-weight:800;font-size:18px;padding:8px}
-.big:active{background:#8a1f6a}
+.big{--c:var(--yellow);width:100%;min-height:56px;border-radius:16px;background:color-mix(in srgb,var(--c) 20%,#120a36);font-weight:800;font-size:18px;padding:8px}
+.big:active{background:color-mix(in srgb,var(--c) 50%,#120a36)}
 .big:disabled{background:var(--panel);color:var(--soft);border-color:var(--off);box-shadow:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.sub{--c:var(--cyan);background:#0d2450}
+.sub{--c:#a98bff}
 /* 飲む画面 */
 .over{position:fixed;inset:0;z-index:5;background:radial-gradient(80% 50% at 50% 42%,#5a1a80,#170d42 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
   padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px)}
 .sign{--c:var(--yellow);width:100%;max-width:330px;padding:24px 18px 20px;border-width:4px;border-radius:26px;background:#120a36;animation:lit .5s}
 @keyframes lit{0%,18%,34%{opacity:.25}10%,26%,45%{opacity:1}}
-.over h2{--c:var(--cyan);font-size:28px;margin:0 0 12px}
+.over h2{--c:var(--yellow);font-size:28px;margin:0 0 12px}
 .over .dr{margin:8px 0;font-size:19px;font-weight:700}
-.over .dr b{--c:var(--pink);display:block;font-size:84px;line-height:1.2}
+.over .dr b{display:block;font-size:84px;line-height:1.2}
 .over.pair .dr b{font-size:58px}
 .over .big{max-width:330px;margin-top:22px}
 .over .big+.big{margin-top:14px}
 .over .res{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:18px;font-weight:700;padding:8px 2px}
-.over .res b{--c:var(--pink);font-size:33px;white-space:nowrap}
+.over .res b{font-size:33px;white-space:nowrap}
 /* 掘った結果のポップアップ。マークが先に出て、結果が続く */
 .pop{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:20px;background:#070420a8}
 .card{width:100%;max-width:340px;max-height:92dvh;overflow:auto;border-width:4px;border-radius:26px;background:#120a36;padding:18px 18px 18px;text-align:center;animation:card .22s cubic-bezier(.2,1.5,.4,1)}
@@ -82,12 +83,13 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
 .card h2{font-size:42px;line-height:1.25;margin:4px 0}
 .card h2.long{font-size:34px}
 .card p{margin:0 0 6px;font-size:16px;line-height:1.5}
-.card .chg{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px;font-weight:700;padding:4px 6px}
-.card .chg span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card .chg b{font-family:var(--neon);font-weight:800;font-size:25px;white-space:nowrap}
-.card .chg i{font-style:normal;color:var(--soft);font-size:20px}
+.card .chg{padding:3px 6px;font-size:16px;font-weight:700}
+.card .chg b{display:block;font-size:54px;line-height:1.15}
+.card .chg small{font-size:14px;font-weight:600;color:var(--soft)}
+.card .chgs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.card .chgs.n2 b{font-size:42px}
 .card .dr{font-size:17px;font-weight:700;margin:4px 0}
-.card .dr b{--c:var(--pink);display:block;font-size:60px;line-height:1.2}
+.card .dr b{display:block;font-size:60px;line-height:1.2}
 .card .pair .dr b{font-size:44px}
 .card .btns{display:grid;gap:12px;margin-top:14px}
 .card .btns.h{grid-template-columns:1fr 1fr}
@@ -102,7 +104,7 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
 .ticks{display:flex;justify-content:space-between;font-size:13px;margin:0 0 8px}
 .ticks span{width:30px;text-align:center}.ticks span:first-child{text-align:left}.ticks span:last-child{text-align:right;padding-right:4px}
 .who{display:flex;flex-wrap:wrap;gap:12px;margin:0 2px 12px}
-.who button{--c:var(--cyan);min-height:46px;padding:0 16px;background:var(--panel);font-weight:700}
+.who button{min-height:46px;padding:0 16px;background:var(--panel);font-weight:700}
 .who button[aria-pressed=false]{border-color:var(--off);box-shadow:none;color:var(--soft)}
 .sheet{padding:22px 20px calc(env(safe-area-inset-bottom) + 20px)}
 .sheet h2{font-size:22px;margin:0 0 8px}
@@ -140,7 +142,7 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
   <div class="pls" id="pls"></div>
   <div class="msg" id="msg" aria-live="polite"></div>
   <div class="board" id="board"></div>
-  <div class="key"><span><i></i>掘る人に増える分</span><span class="o"><i></i>相手に増える分</span></div>
+  <div class="key" id="key"></div>
   <div class="act" id="act"></div>
 </main>
 <div id="over"></div>
@@ -181,7 +183,7 @@ function drawStart() {
   const l = Players.list();
   chosen = chosen.filter(i => i < l.length);
   $('need').textContent = l.length < 2 ? '2人で遊ぶゲーム。もう1人追加すると始められる。' : l.length > 2 ? '対戦する2人を選ぶ。' : '';
-  $('who').innerHTML = l.map((p, i) => `<button class="tube" data-i="${i}" aria-pressed="${chosen.includes(i)}">${esc(p.name)}</button>`).join('');
+  $('who').innerHTML = l.map((p, i) => `<button class="tube" style="${pc(Math.max(0, chosen.slice().sort((a, b) => a - b).indexOf(i)))}" data-i="${i}" aria-pressed="${chosen.includes(i)}">${esc(p.name)}</button>`).join('');
   $('go').textContent = l.length < 2 ? 'プレイヤー追加' : 'はじめる';
   $('go').disabled = l.length >= 2 && chosen.length !== 2;
 }
@@ -200,42 +202,52 @@ function begin(names) { s = M.create(names); s.rate = rate; shownS = [0, 0]; sav
 function quit() { s = null; save(); draw(); }
 
 /* ---- 対戦画面 ---- */
-const tileName = t => t.k === 'self' ? '自分' + sg(t.v) : t.k === 'opp' ? '相手' + sg(t.v) : t.k === 'release' ? '解放' : M.FX[t.k].n;
+const pc = i => `--c:var(--${i === 'all' ? 'all' : 'p' + i})`;
+const whoGets = t => t.k === 'self' ? s.turn : 1 - s.turn; // 今掘ると増える人
+const tileName = t => t.v ? s.names[whoGets(t)] + sg(t.v) : t.k === 'release' ? '解放' : M.FX[t.k].n;
 function message() {
   const me = s.names[s.turn], L = s.last;
   if (s.ask === 'show') return ['ご開帳', '公開するマスを1つ選ぶ'];
   if (s.ask === 'janken') return ['じゃんけん', `本当にじゃんけんして、負けた方が${s.p[0].s + s.p[1].s}杯分を背負う`];
   if (s.ask === 'flush') return ['お流し', '1杯飲めば全員0にして交代できる'];
-  if (!L) return [`${me}の番`, `最低${M.MIN_DIG}マス掘る`];
+  if (!L) return [`${me}の番`, `最低${M.MIN_DIG}マス掘る`, pc(s.turn)];
   if (s.picking) return ['指名', `次に掘るマスは${s.names[1 - s.turn]}が選ぶ`];
   const rest = s.must ? `あと${s.must}マスは掘る` : '降りるか、まだ掘るか';
-  return M.FX[L.k] ? [M.FX[L.k].n, M.FX[L.k].d] : [tileName(L), rest];
+  return M.FX[L.k] ? [M.FX[L.k].n, M.FX[L.k].d] : [tileName(L), rest, pc(whoGets(L))];
 }
 function tile(t, i) {
   const now = s.last && s.last.i === i ? ' now' : '';
-  if (!t.open) return `<button class="t shut${t.shown ? ' shown' : ''}" data-i="${i}" aria-label="${(i >> 3) + 1}段${i % 8 + 1}列 ${t.shown ? tileName(t) : '未開封'}">${t.shown ? esc(tileName(t)) : ''}</button>`;
+  if (!t.open) return `<button class="t shut${t.shown ? ' shown' : ''}"${t.shown && t.v ? ` style="${pc(whoGets(t))};font-size:17px"` : ''} data-i="${i}" aria-label="${(i >> 3) + 1}段${i % 8 + 1}列 ${t.shown ? tileName(t) : '未開封'}">${!t.shown ? '' : t.v ? sg(t.v) : esc(tileName(t))}</button>`;
   const h = M.hint(s, i);
   if (!h) return `<div class="t open${now}"></div>`;
   const f = n => n < 0 ? '−' + -n : n;
-  return `<div class="t open${now}"><i class="a${h.self ? '' : ' z'}">${f(h.self)}</i><i class="b${h.opp ? '' : ' z'}">${f(h.opp)}</i></div>`;
+  const [v0, v1] = s.turn ? [h.opp, h.self] : [h.self, h.opp]; // 左上が1人目、右下が2人目の色
+  return `<div class="t open${now}"><i class="a${v0 ? '' : ' z'}">${f(v0)}</i><i class="b${v1 ? '' : ' z'}">${f(v1)}</i></div>`;
 }
 function draw() {
   $('start').hidden = !!s; $('play').hidden = !s; $('over').innerHTML = '';
   if (!s) return drawStart();
   $('left').textContent = `残り${M.left(s)}マス`;
-  $('pls').innerHTML = s.p.map((p, i) => `<div class="pl tube${i === s.turn ? ' on' : ''}"><div class="hd"><div class="nm">${esc(s.names[i])}</div><span class="tot">飲んだ ${cup(p.d + '杯')}</span></div>
-    <div class="ln"><b class="${p.s !== shownS[i] ? 'up' : ''}">${p.s}</b><span class="eq">${cup(p.s + '杯')}</span>${p.b ? '<span class="tot" style="margin-left:auto">ボトル有</span>' : ''}</div></div>`).join('');
+  $('pls').innerHTML = s.p.map((p, i) => `<div style="${pc(i)}"><div class="pl tube${i === s.turn ? ' on' : ''}"><div class="nm">${esc(s.names[i])}</div>
+    <div class="dk"><span>飲んだ</span><b>${cup(p.d + '杯')}</b></div></div>
+    <div class="st"><span>溜まり</span><b class="glow${p.s !== shownS[i] ? ' up' : ''}">${p.s}</b><span class="eq">${cup(p.s + '杯')}</span>${p.b ? '<span>ボトル有</span>' : ''}</div></div>`).join('');
+  $('key').innerHTML = '<span>今掘ると増える分</span>' + s.names.map((x, i) => `<span style="${pc(i)}"><i></i>${esc(x)}</span>`).join('');
   shownS = s.p.map(p => p.s);
-  const [a, b] = message();
-  $('msg').innerHTML = `<strong class="glow">${esc(a)}</strong><span>${cup(esc(b))}${s.link ? '（道連れ中）' : ''}</span>`;
+  const [a, b, c] = message();
+  $('msg').innerHTML = `<strong class="glow" style="${c || '--c:var(--green)'}">${esc(a)}</strong><span>${cup(esc(b))}${s.link ? '（道連れ中）' : ''}</span>`;
   $('board').innerHTML = s.tiles.map(tile).join('');
   const n = s.p[s.turn].s;
   $('act').innerHTML = s.ask === 'flush' ? `<div class="two"><button class="big tube" data-a="1">${cup('1杯')}飲んで流す</button><button class="big sub tube" data-a="0">流さない</button></div>`
-    : s.ask === 'janken' ? `<div class="two">${s.names.map((x, i) => `<button class="big tube" data-a="${i}">${esc(x)}の負け</button>`).join('')}</div>`
-    : `<button class="big tube" data-stop ${M.canStop(s) ? '' : 'disabled'}>${s.ask === 'show' ? '公開するマスを選ぶ' : s.picking ? `${esc(s.names[1 - s.turn])}が選ぶ` : s.must ? `あと${s.must}マス掘ったら降りられる` : n ? cup(`${n}杯飲んで降りる`) : '飲まずに降りる'}</button>`;
+    : s.ask === 'janken' ? `<div class="two">${s.names.map((x, i) => `<button class="big tube" style="${pc(i)}" data-a="${i}">${esc(x)}の負け</button>`).join('')}</div>`
+    : `<button class="big tube" style="${pc(s.turn)}" data-stop ${M.canStop(s) ? '' : 'disabled'}>${s.ask === 'show' ? '公開するマスを選ぶ' : s.picking ? `${esc(s.names[1 - s.turn])}が選ぶ` : s.must ? `あと${s.must}マス掘ったら降りられる` : n ? cup(`${n}杯飲んで降りる`) : '飲まずに降りる'}</button>`;
   if (s.pop) drawPop();
   else if (s.notice || s.over) drawOver();
 }
+
+// 飲む人と量。全員が同じ量なら白で1つにまとめる
+const same = n => n.drinks.length === s.names.length && n.drinks.every(d => d.n === n.drinks[0].n);
+const drinkRows = n => (same(n) ? [{ p: 'all', n: n.drinks[0].n }] : n.drinks).map(d =>
+  `<div class="dr" style="${pc(d.p)}"><span class="pc">${d.p === 'all' ? '全員' : esc(s.names[d.p])}</span><b class="glow">${cup(d.n + '杯')}</b></div>`).join('');
 
 /* ---- 掘った結果のポップアップ ---- */
 const MARK = {
@@ -247,11 +259,11 @@ const MARK = {
 function kindOf(t) {
   if (t.k === 'release') return { mark: 'release', label: '解放', c: 'orange' };
   if (M.FX[t.k]) return { mark: 'special', label: '特殊', c: 'green' };
-  return { mark: t.v > 0 ? 'plus' : 'minus', label: 'チャージ', c: t.k === 'self' ? 'pink' : 'cyan' };
+  return { mark: t.v > 0 ? 'plus' : 'minus', label: 'チャージ', c: 'p' + whoGets(t) };
 }
 function drawPop() {
   const o = s.pop, t = s.tiles[o.i], K = kindOf(t), name = esc(tileName(t)), other = esc(s.names[1 - s.turn]);
-  const btn = (act, label, sub) => `<button class="big${sub ? ' sub' : ''} tube" data-p="${act}">${label}</button>`;
+  const btn = (act, label, sub, who) => `<button class="big${sub ? ' sub' : ''} tube"${who === undefined ? '' : ` style="${pc(who)}"`} data-p="${act}">${label}</button>`;
   const n = s.notice && !s.notice.over ? s.notice : null; // 最後の1マスの分は、閉じた後に別の画面で出す
   let body = '', btns = '', side = false;
   if (M.FX[t.k]) body += `<p>${cup(M.FX[t.k].d)}</p>`;
@@ -259,16 +271,21 @@ function drawPop() {
     const f = o.from[s.turn], got = n.drinks[0].n;
     body += `<p>${!f ? '溜まり分0でも飲む' : got === f ? `溜まり分${f}。ボトルキープで3倍なし` : `溜まり分${f} × 3`}</p>`;
   }
-  if (n) body += `<div class="${n.drinks.length > 1 ? 'pair' : ''}">${n.drinks.map(d => `<div class="dr">${esc(s.names[d.p])}<b class="glow">${cup(d.n + '杯')}</b></div>`).join('')}</div>`;
+  if (n) body += `<div class="${n.drinks.length > 1 && !same(n) ? 'pair' : ''}">${drinkRows(n)}</div>`;
   else if (!o.peek && !s.ask && t.k !== 'release') {
-    const ch = s.names.map((x, i) => o.from[i] === o.to[i] ? '' : `<div class="chg"><span>${esc(x)}</span><b><i>${o.from[i]} →</i> ${o.to[i]}</b></div>`).join('');
-    body += ch || (['self', 'opp', 'swap', 'push', 'split', 'treat', 'half', 'boost', 'janken'].includes(t.k) ? '<p>溜まり分は変わらない</p>' : '');
+    const ds = o.to.map((v, i) => ({ p: i, d: v - o.from[i] })).filter(x => x.d);
+    const all = ds.length === s.names.length && ds.every(x => x.d === ds[0].d);
+    const row = (who, name, d, sub) => `<div class="chg" style="${pc(who)}"><span class="pc">${name}</span><b class="glow">${sg(d)}</b><small>${sub}</small></div>`;
+    if (all) body += row('all', '全員', ds[0].d, '');
+    else if (ds.length) body += `<div class="chgs n${ds.length}">${ds.map(x => row(x.p, esc(s.names[x.p]), t.v || x.d, `溜まり ${o.from[x.p]} → ${o.to[x.p]}`)).join('')}</div>`;
+    else if (t.v) body += row(whoGets(t), esc(s.names[whoGets(t)]), t.v, '溜まり 0 のまま');
+    else if (['swap', 'push', 'split', 'treat', 'half', 'boost', 'janken'].includes(t.k)) body += '<p>溜まり分は変わらない</p>';
   }
-  if (o.peek) { body = '<p>このマスの中身を公開。効果はまだ出ない</p>'; }
+  if (o.peek) body = (t.v ? `<h2 class="glow">${name}</h2>` : '') + '<p>このマスの中身を公開。効果はまだ出ない</p>';
   if (s.ask === 'flush' && !o.peek) btns = btn('flush1', cup('1杯') + '飲んで流す') + btn('flush0', '流さない', 1);
   else if (s.ask === 'janken') {
     body += `<p>${cup((s.p[0].s + s.p[1].s) + '杯')}分をかけて勝負。負けたのは？</p>`; side = true;
-    btns = s.names.map((x, i) => btn('janken' + i, esc(x), i)).join('');
+    btns = s.names.map((x, i) => btn('janken' + i, esc(x), 0, i)).join('');
   }
   else if (s.ask === 'show') btns = btn('close', '公開するマスを選ぶ');
   else if (n) btns = btn('ok', n.next ? `${other}の番へ` : '続ける');
@@ -276,12 +293,12 @@ function drawPop() {
   else if (s.picking) btns = btn('close', `${other}が次のマスを選ぶ`);
   else if (M.canStop(s)) {
     const k = s.p[s.turn].s;
-    btns = btn('close', 'まだ掘る') + btn('stop', k ? cup(`${k}杯飲んで降りる`) : '飲まずに降りる', 1);
+    btns = btn('close', 'まだ掘る') + btn('stop', k ? cup(`${k}杯飲んで降りる`) : '飲まずに降りる', 0, s.turn);
   } else btns = btn('close', `次を掘る（あと${s.must}マス）`);
   $('over').innerHTML = `<div class="pop" role="dialog" aria-label="${K.label} ${name}"><div class="card tube" style="--c:var(--${K.c})">
     <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linejoin="round" stroke-linecap="round"><g stroke="var(--${K.c})" stroke-width="7">${MARK[K.mark]}</g><g stroke="#fff" stroke-width="2.6">${MARK[K.mark]}</g></g></svg>
     <div class="kind glow">${K.label}</div>
-    <div class="after">${t.k === 'release' ? '' : `<h2 class="glow${name.length > 5 ? ' long' : ''}">${name}</h2>`}${body}<div class="btns${side ? ' h' : ''}">${btns}</div></div></div></div>`;
+    <div class="after">${t.k === 'release' || t.v ? '' : `<h2 class="glow${name.length > 5 ? ' long' : ''}">${name}</h2>`}${body}<div class="btns${side ? ' h' : ''}">${btns}</div></div></div></div>`;
 }
 function popAct(a) {
   if (Date.now() - popAt < 450) return; // マスの連打でそのまま閉じないように
@@ -298,12 +315,12 @@ function drawOver() {
   if (s.over) {
     const [x, y] = s.p.map(p => p.d), w = x === y ? -1 : x < y ? 0 : 1;
     $('over').innerHTML = `<div class="over" role="dialog"><div class="sign tube"><h2 class="glow">${w < 0 ? '引き分け' : esc(s.names[w]) + 'の勝ち'}</h2>
-      ${s.p.map((p, i) => `<div class="res"><span>${esc(s.names[i])}</span><b class="glow">${cup(p.d + '杯')}</b></div>`).join('')}</div>
+      ${s.p.map((p, i) => `<div class="res" style="${pc(i)}"><span class="pc">${esc(s.names[i])}</span><b class="glow">${cup(p.d + '杯')}</b></div>`).join('')}</div>
       <button class="big tube" data-o="again">もう1回</button><button class="big sub tube" data-o="quit">終わる</button></div>`;
   } else if (n) {
     const next = n.over ? '結果を見る' : n.next ? `${esc(s.names[1 - s.turn])}の番へ` : '続ける';
-    $('over').innerHTML = `<div class="over${n.drinks.length > 1 ? ' pair' : ''}" role="dialog"><div class="sign tube"><h2 class="glow">${esc(n.title)}</h2>
-      ${n.drinks.map(d => `<div class="dr">${esc(s.names[d.p])}<b class="glow">${cup(d.n + '杯')}</b></div>`).join('') || '<div class="dr">飲まずに交代</div>'}
+    $('over').innerHTML = `<div class="over${n.drinks.length > 1 && !same(n) ? ' pair' : ''}" role="dialog"><div class="sign tube"><h2 class="glow">${esc(n.title)}</h2>
+      ${drinkRows(n) || '<div class="dr">飲まずに交代</div>'}
       ${n.cheers ? cup('<div>乾杯でもう1杯ずつ</div>') : ''}</div>
       <button class="big tube" data-o="ok">${next}</button></div>`;
   }
@@ -342,7 +359,7 @@ $('help').onclick = () => {
   const hit = new Set(s.tiles.filter(t => t.open || t.shown).map(t => t.k));
   const gs = [...new Set(Object.values(M.FX).map(f => f.g))];
   $('sheet').innerHTML = `<h2 class="glow">ルール</h2><ul>
-    <li>掘ったマスの数字は、周りに残っているチャージの合計。ピンクは掘る人、水色は相手に増える分</li>
+    <li>掘ったマスの数字は、周りに残っているチャージの合計。今の番の人が掘ると、その色の人に増える。番が代わると数字も入れ替わる</li>
     <li>飲む量は、溜まり分1につき${cup('1杯')}</li>
     <li>解放と効果マスは数字に出ない。解放がいくつあるかも分からない</li>
     <li>解放は溜まり分が0でも${cup('1杯')}飲む</li>
