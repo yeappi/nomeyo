@@ -28,10 +28,12 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
 .turn{text-align:center;min-height:54px}
 .turn strong{--c:var(--yellow);font-size:25px;line-height:1.3}
 .turn span{display:block;font-size:14px}
-.table{position:relative;width:min(100%,calc(100dvh - 350px));min-width:min(100%,290px);aspect-ratio:1;margin:0 auto;cursor:pointer;container-type:inline-size}
+.table{position:relative;width:min(100%,calc(100dvh - 350px));min-width:min(100%,290px);aspect-ratio:1;margin:0 auto;cursor:pointer;touch-action:none;container-type:inline-size}
 .rc{position:absolute;left:50%;top:50%;width:13cqw;height:18.2cqw;margin:-9.1cqw 0 0 -6.5cqw;transform:rotate(var(--a)) translateY(-40cqw);filter:drop-shadow(0 1px 2px #0009)}
 .rc svg{width:100%;height:100%;display:block}
+.rc{transition:transform .1s}
 .rc.gone{visibility:hidden}
+.rc.sel{transform:rotate(var(--a)) translateY(-45cqw) scale(1.12);z-index:2;filter:drop-shadow(0 0 9px var(--yellow)) drop-shadow(0 0 3px #fff)}
 .mid{position:absolute;inset:27%;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .mid svg{width:66%;overflow:visible;filter:drop-shadow(0 0 7px var(--yellow))}
 .mid .lq{transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
@@ -184,7 +186,7 @@ function draw() {
   if (!s) return drawStart();
   const me = escHtml(s.names[s.turn]), n = s.deck.length;
   $('left').textContent = `残り${K.left(s)}枚`;
-  $('turn').innerHTML = `<strong class="glow">${me}の番</strong><span>${s.draws > 1 ? `10の効果。あと${s.draws}枚引く` : 'カードを1枚引く'}</span>`;
+  $('turn').innerHTML = `<strong class="glow">${me}の番</strong><span>${s.draws > 1 ? `10の効果。あと${s.draws}枚引く` : 'カードを1枚引く'}${s.broken === false ? `。${K.GAP}枚分の隙間を作ったらグイ` : ''}</span>`;
   $('table').innerHTML = s.deck.map((c, i) => `<div class="rc${c.out ? ' gone' : ''}" style="--a:${i * 360 / n}deg">${c.out ? '' : Cards.back()}</div>`).join('') +
     `<div class="mid">${goblet(s.kings)}<div><span>K ${s.kings}/4</span><span>JOKER ${s.jokers}/2</span></div></div>`;
   const on = [];
@@ -199,7 +201,8 @@ function draw() {
 
 /* ---- 引いたカード ---- */
 function drawPop(first) {
-  const p = s.pop, R = p.foul ? { t: '破った人がグイ', d: '' } : K.RULES[p.r], me = escHtml(s.names[s.turn]);
+  const p = s.pop, me = escHtml(s.names[s.turn]);
+  const R = p.foul ? { t: '破った人がグイ' } : p.cut ? { t: '輪が切れた！', d: `隙間を作った${me}がグイ` } : K.RULES[p.r];
   const dr = K.drinkers(s), drink = K.drinks(p);
   let t = R.t, d = R.d || '', extra = '', label;
   if (p.act === 'king') { t = p.hit ? '4枚目のK！' : `${s.kings}枚目のK`; d = p.hit ? `${me}がショット` : `セーフ。杯に溜まった。あと${4 - s.kings}枚`; }
@@ -218,9 +221,10 @@ function drawPop(first) {
   }).join('')}</div>` : '';
   if (drink) label = dr.length ? `${dr.length > 1 ? dr.length + '人が' : ''}${cups(p.amt)}${dr.length > 1 ? 'ずつ' : ''}飲んだ` : p.foul ? 'やめる' : '飲む人を選ぶ';
   else label = p.act === 'pair' ? (p.sel.length ? '相棒にする' : '相棒を選ぶ') : p.act === 'rule' ? 'このルールにする' : '次へ';
-  const html = `${p.foul ? '' : `<div class="flip"><div class="bk">${Cards.back()}</div><div>${Cards.face(p)}</div></div>`}
-    <div class="${p.foul ? '' : 'after'}"><h2 class="glow">${t}</h2>${d ? `<p>${d}</p>` : ''}${extra}${chips}<button class="big tube" data-a="done"${K.ready(s) ? '' : ' disabled'}>${label}</button></div>`;
-  $('over').innerHTML = `<div class="pop${p.hit ? ' hit' : ''}" role="dialog" aria-label="${t}"><div class="in">${html}</div></div>`;
+  const plain = p.foul || p.cut;
+  const html = `${plain ? '' : `<div class="flip"><div class="bk">${Cards.back()}</div><div>${Cards.face(p)}</div></div>`}
+    <div class="${plain ? '' : 'after'}"><h2 class="glow">${t}</h2>${d ? `<p>${d}</p>` : ''}${extra}${chips}<button class="big tube" data-a="done"${K.ready(s) ? '' : ' disabled'}>${label}</button></div>`;
+  $('over').innerHTML = `<div class="pop${p.hit || p.cut ? ' hit' : ''}" role="dialog" aria-label="${t}"><div class="in">${html}</div></div>`;
   if (!first) $('over').querySelectorAll('.flip,.after').forEach(x => x.style.animation = 'none');
 }
 function drawEnd() {
@@ -229,19 +233,34 @@ function drawEnd() {
     ${r.map(([x, d]) => `<div class="res"><span>${escHtml(x)}</span><b class="glow">${cups(d)}</b></div>`).join('')}</div>
     <button class="big tube" data-a="again">もう1回</button><button class="big sub tube" data-a="quit">終わる</button></div></div>`;
 }
-function pull(e) { // 押した所に一番近い、残っているカードを引く
-  if (!s || s.pop || s.over) return;
+// 押している間は狙ったカードが浮く。ずらして選び直し、離すと引く。真ん中か外で離すとやめる
+let aim = -1;
+function nearest(e) {
   const b = $('table').getBoundingClientRect(), n = s.deck.length;
-  const a = e.clientX === undefined || !e.detail ? Math.random() * n : ((Math.atan2(e.clientX - b.left - b.width / 2, b.top + b.height / 2 - e.clientY) / (2 * Math.PI) + 1) % 1) * n;
+  const x = e.clientX - b.left - b.width / 2, y = b.top + b.height / 2 - e.clientY, far = Math.hypot(x, y) / b.width;
+  if (far < .22 || far > .66) return -1;
+  const a = ((Math.atan2(x, y) / (2 * Math.PI) + 1) % 1) * n;
   let best = -1, bd = 1e9;
-  s.deck.forEach((c, i) => { const x = Math.abs(i - a), d = Math.min(x, n - x); if (!c.out && d < bd) { bd = d; best = i; } });
-  if (!K.draw(s, best)) return;
-  popAt = Date.now();
+  s.deck.forEach((c, i) => { const k = Math.abs(i - a), d = Math.min(k, n - k); if (!c.out && d < bd) { bd = d; best = i; } });
+  return best;
+}
+function point(i) {
+  if (i === aim) return;
+  const el = $('table').children;
+  el[aim]?.classList.remove('sel'); el[i]?.classList.add('sel');
+  aim = i;
+}
+function pull(i) {
+  if (!s || s.over || !K.draw(s, i)) return;
+  aim = -1; popAt = Date.now();
   if (navigator.vibrate) navigator.vibrate(s.pop.hit ? [80, 50, 160] : 15);
   save(); draw();
 }
-$('table').onclick = pull;
-$('table').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pull({}); } };
+$('table').onpointerdown = e => { if (!s || s.pop || s.over) return; try { $('table').setPointerCapture(e.pointerId); } catch (x) {} point(nearest(e)); };
+$('table').onpointermove = e => { if (e.buttons && s && !s.pop && !s.over) point(nearest(e)); };
+$('table').onpointerup = () => { const i = aim; point(-1); if (i >= 0) pull(i); };
+$('table').onpointercancel = () => point(-1);
+$('table').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const o = s.deck.map((c, i) => c.out ? -1 : i).filter(i => i >= 0); pull(o[Math.floor(Math.random() * o.length)]); } };
 $('foul').onclick = () => { if (K.foul(s)) { popAt = 0; save(); draw(); } };
 $('over').oninput = e => { if (e.target.id === 'rt') s.pop.text = e.target.value; };
 $('over').onclick = e => {
@@ -253,12 +272,12 @@ $('over').onclick = e => {
   if (b.dataset.i !== undefined) K.toggle(s, +b.dataset.i);
   if (b.dataset.t) s.pop.text = b.dataset.t;
   if (a === 'game') { const o = GAMES.filter(g => g !== s.pop.game); s.pop.game = o[Math.floor(Math.random() * o.length)]; }
-  if (a === 'done') { if (K.done(s, s.pop.text)) { save(); return draw(); } return; }
+  if (a === 'done') { if (K.done(s, s.pop.text)) { if (s.pop) popAt = Date.now() - 300; save(); return draw(); } return; }
   save(); drawPop(false);
 };
 $('help').onclick = () => {
   $('sheet').innerHTML = `<h2 class="glow">ルール</h2><dl class="list">${list()}</dl>
-    <p style="font-size:14px;line-height:1.6">Kの4枚目とJOKERの2枚目が両方出たら終わり。</p>
+    <p style="font-size:14px;line-height:1.6">Kの4枚目とJOKERの2枚目が両方出たら終わり。<br>カードの輪に${K.GAP}枚分の隙間を最初に作った人は、カードの指示のほかにグイ。</p>
     <button class="big tube" data-c="x">閉じる</button><button class="quit" data-c="end">ここで終わりにする</button>`;
   $('dlg').showModal(); $('dlg').scrollTop = 0;
 };

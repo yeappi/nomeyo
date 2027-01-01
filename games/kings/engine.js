@@ -2,6 +2,7 @@
 (function (root) {
   const SUITS = ['S', 'H', 'D', 'C'];
   const SHOT = 1; // ショット1杯分
+  const GAP = 3;  // 隣り合うこの枚数分の隙間ができたら、輪が切れる
 
   /* 数字ごとの指示
      who  : 最初から飲むことになっている人（s, 引いた人）=> 番号の配列
@@ -36,9 +37,17 @@
       deck, rate, names: players.map(p => p.name), sex: players.map(p => p.sex || ''), d: players.map(() => 0),
       turn: Math.floor(rnd() * players.length), draws: 1, triple: players.map(() => false),
       kings: 0, jokers: 0, pair: null, qm: null, rules: [], pop: null, over: false,
+      broken: false, // 輪が切れたか。切れるのは1ゲームに1回だけ
     };
   }
   const left = s => s.deck.filter(c => !c.out).length;
+
+  // i を抜いた時の、i を含む隙間の長さ
+  function gap(s, i) {
+    const n = s.deck.length; let g = 1;
+    for (const d of [1, n - 1]) for (let j = (i + d) % n; s.deck[j].out && j !== i && g < n; j = (j + d) % n) g++;
+    return g;
+  }
 
   // 引く。出たカードの内容を s.pop に置く
   function draw(s, i) {
@@ -52,6 +61,7 @@
     if (R.act === 'triple') s.triple[s.turn] = true;
     if (R.act === 'king' && ++s.kings === 4) { p.sel = [s.turn]; p.amt = SHOT; p.hit = true; }
     if (R.act === 'joker' && ++s.jokers === 2) { p.sel = [s.turn]; p.amt = SHOT * 2; p.hit = true; }
+    if (!s.broken && gap(s, i) >= GAP) { s.broken = true; p.brk = true; }
     s.pop = p;
     return true;
   }
@@ -89,6 +99,8 @@
     if (p.act === 'rule' && String(text || '').trim()) s.rules.push(String(text).trim().slice(0, 24));
     s.pop = null;
     if (p.foul) return true;
+    // カードの処理のあとに、輪を切った分を飲む。番はまだ進めない
+    if (p.brk) { s.pop = { cut: true, sel: [s.turn], pick: null, amt: s.rate }; return true; }
     if (s.kings === 4 && s.jokers === 2) { s.over = true; return true; }
     if (--s.draws <= 0) {
       s.turn = (s.turn + 1) % s.names.length;
@@ -97,5 +109,5 @@
     }
     return true;
   }
-  root.Kings = { RULES, SHOT, create, left, draw, foul, toggle, drinkers, drinks, ready, done };
+  root.Kings = { RULES, GAP, gap, SHOT, create, left, draw, foul, toggle, drinkers, drinks, ready, done };
 })(typeof window === 'undefined' ? module.exports : window);
