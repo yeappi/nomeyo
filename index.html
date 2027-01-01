@@ -6,83 +6,85 @@
 <title>nomeyo</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#1b1440">
+<meta name="theme-color" content="#0e0b30">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/neon.css">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#fff;background:#1b1440;overflow:hidden;touch-action:manipulation}
-button,input{font:inherit;color:inherit}
-button{border:0;background:none;padding:0;cursor:pointer}
-:focus-visible{outline:3px solid #ffd35c;outline-offset:3px}
 #wall{position:fixed;inset:0;width:100%;height:100%}
 .home{position:relative;height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column;
   padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 20px)}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-header button{height:44px;border-radius:22px;padding:0 18px;font-size:16px;font-weight:600;background:rgba(20,12,54,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-#count{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;min-width:72px}
+header button{height:46px;border-radius:23px;padding:0 18px;font-size:16px;font-weight:700;background:#0e0b30d9}
+#count{--c:var(--cyan);font-size:20px;min-width:74px}
+#add{--c:var(--pink)}
 #count.bump{animation:bump .3s}
 @keyframes bump{40%{transform:scale(1.18)}}
-#add:disabled{opacity:.5}
+#add:disabled{opacity:.45}
 .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 12px;margin-top:34px}
-.app{display:flex;flex-direction:column;align-items:center;gap:7px;color:#fff;text-decoration:none;font-size:12.5px;font-weight:500;text-shadow:0 1px 4px #000a}
-.app svg{width:64px;height:64px;border-radius:15px;display:block;transition:filter .12s}
-.app:active svg{filter:brightness(.7)}
-dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:480px;max-height:80dvh;border-radius:26px 26px 0 0;background:#f4f2f8;color:#1b1440}
-dialog::backdrop{background:#0b0722a8}
-.sheet{padding:20px 20px calc(env(safe-area-inset-bottom) + 20px)}
-.sheet h2{margin:0 0 14px;font-size:19px}
-.row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.row input{flex:1;min-width:0;height:48px;border:0;border-radius:12px;padding:0 14px;font-size:17px;background:#fff}
-.row button{height:48px;padding:0 14px;color:#c2212b;font-weight:600;font-size:15px}
-.row button:disabled{opacity:.3}
-.done{width:100%;height:50px;border-radius:14px;background:#1b1440;color:#fff;font-weight:700;font-size:17px;margin-top:8px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;text-shadow:0 1px 4px #000c}
+.app svg{width:66px;height:66px;border-radius:16px;display:block;box-shadow:0 0 0 1.5px #ffffff30,0 0 18px #ff4a9466}
+.app:active svg{filter:brightness(1.5)}
+.sheet{padding:22px 20px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h2{margin:0 0 14px;font-size:21px}
+.row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.row input{flex:1;min-width:0;height:48px;border:2px solid var(--off);border-radius:12px;padding:0 14px;font-size:17px;background:var(--night)}
+.row input:focus{border-color:var(--cyan);outline:0;box-shadow:0 0 10px var(--cyan)}
+.row button{height:48px;padding:0 12px;color:#ff9cc5;font-weight:700;font-size:15px}
+.row button:disabled{opacity:.35}
+.done{width:100%;height:52px;font-weight:800;font-size:17px;margin-top:10px}
 </style>
 </head>
 <body>
 <svg id="wall" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1440"/><stop offset=".55" stop-color="#43246b"/><stop offset="1" stop-color="#8b2f6d"/></linearGradient>
-    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d2a66"/><stop offset="1" stop-color="#1a1138"/></linearGradient>
-    <filter id="b" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16228c"/><stop offset=".35" stop-color="#2b1a80"/><stop offset=".62" stop-color="#5c2390"/><stop offset="1" stop-color="#1a0d40"/></linearGradient>
+    <linearGradient id="wl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d0a30"/><stop offset="1" stop-color="#341a6e"/></linearGradient>
+    <linearGradient id="wr" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0d0a30"/><stop offset="1" stop-color="#3c1b72"/></linearGradient>
+    <linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2b92"/><stop offset=".4" stop-color="#2b1560"/><stop offset="1" stop-color="#0c0828"/></linearGradient>
+    <filter id="g" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="h" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="22"/></filter>
   </defs>
   <rect width="390" height="844" fill="url(#sky)"/>
-  <path d="M0 250 90 300V640L0 740zM390 210 296 290V640L390 740z" fill="#22164a"/>
-  <path d="M90 372h46v262H90zM250 350h46v284h-46zM136 430h34v200h-34zM222 412h28v218h-28z" fill="#301c5c"/>
-  <path d="M0 740 90 640H296L390 740V844H0z" fill="url(#road)"/>
-  <g filter="url(#b)" opacity=".75"><rect x="20" y="360" width="44" height="170" fill="#ff4f8b"/><rect x="316" y="330" width="50" height="190" fill="#ffb02e"/><rect x="100" y="440" width="28" height="90" fill="#35d0e8"/><rect x="258" y="420" width="28" height="100" fill="#ff5a3c"/></g>
-  <g font-family="'Hiragino Sans','Noto Sans JP',sans-serif" font-weight="800" text-anchor="middle">
-    <rect x="22" y="362" width="40" height="166" rx="5" fill="#ff4f8b"/><g fill="#fff" font-size="25"><text x="42" y="396">ス</text><text x="42" y="428">ナ</text><text x="42" y="460">ッ</text><text x="42" y="492">ク</text><text x="42" y="520" font-size="17">泡</text></g>
-    <rect x="319" y="332" width="44" height="186" rx="5" fill="#ffb02e"/><g fill="#5a1326" font-size="29"><text x="341" y="372">酒</text><text x="341" y="410">場</text><text x="341" y="448">の</text><text x="341" y="486">め</text><text x="341" y="511" font-size="20">よ</text></g>
-    <rect x="102" y="442" width="24" height="86" rx="3" fill="#35d0e8"/><g fill="#0c2f4a" font-size="17"><text x="114" y="465">朝</text><text x="114" y="489">ま</text><text x="114" y="513">で</text></g>
-    <rect x="260" y="422" width="24" height="96" rx="3" fill="#ff5a3c"/><g fill="#fff" font-size="17"><text x="272" y="450">焼</text><text x="272" y="476">と</text><text x="272" y="502">り</text></g>
-  </g>
-  <path d="M0 330Q195 400 390 300" fill="none" stroke="#120b2b" stroke-width="2"/>
-  <g fill="#ff6a3d"><ellipse cx="92" cy="366" rx="11" ry="14"/><ellipse cx="156" cy="374" rx="11" ry="14"/><ellipse cx="222" cy="370" rx="11" ry="14"/><ellipse cx="288" cy="352" rx="11" ry="14"/></g>
-  <g opacity=".4" filter="url(#b)"><path d="M10 750h70v80H10z" fill="#ff4f8b"/><path d="M300 745h80v90h-80z" fill="#ffb02e"/></g>
+  <path d="M0 150 148 330V640L0 780z" fill="url(#wl)"/><path d="M390 120 244 330V640L390 780z" fill="url(#wr)"/>
+  <path d="M148 400h40v230h-40zM206 380h38v250h-38z" fill="#2a1560"/>
+  <path d="M0 780 148 630H244L390 780V844H0z" fill="url(#rd)"/>
+  <g filter="url(#h)" opacity=".6"><ellipse cx="70" cy="520" rx="60" ry="90" fill="#ff4a94"/><ellipse cx="315" cy="430" rx="60" ry="120" fill="#b43cff"/><ellipse cx="196" cy="640" rx="60" ry="26" fill="#ff4a94"/><path d="M40 770h90v60H40z" fill="#ff4a94"/><path d="M270 760h90v70h-90z" fill="#3fdcff"/></g>
+  <!-- 室外機と電線 -->
+  <g fill="#1b1450" stroke="#5a4aa8" stroke-width="1.5"><path d="M8 404l44 14v48L8 458zM62 424l34 11v38l-34-7z"/><path d="M14 418l32 10M14 428l32 9M14 438l32 8M14 448l32 7M67 436l24 7M67 446l24 6M67 456l24 5"/></g>
+  <g fill="none" stroke="#090620" stroke-width="2"><path d="M0 250Q180 360 390 220M0 275Q210 350 390 262M0 300Q160 400 390 350"/></g>
+  <!-- 右の縦看板 -->
+  <path d="M290 262h66q12 0 12 12v214q0 12-12 12h-66q-12 0-12-12V274q0-12 12-12z" fill="#150c3c"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" ><g stroke="#ffe04d" stroke-width="10.4" opacity=".55" filter="url(#g)"><path d="M290 262h66q12 0 12 12v214q0 12-12 12h-66q-12 0-12-12V274q0-12 12-12z"/></g><g stroke="#ffe04d" stroke-width="4"><path d="M290 262h66q12 0 12 12v214q0 12-12 12h-66q-12 0-12-12V274q0-12 12-12z"/></g><g stroke="#fff" stroke-width="1.52" opacity=".8"><path d="M290 262h66q12 0 12 12v214q0 12-12 12h-66q-12 0-12-12V274q0-12 12-12z"/></g></g>
+  <g text-anchor="middle" font-family="'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',sans-serif" font-weight="800" font-size="54"><g fill="#ff4a94" stroke="#ff4a94" stroke-width="5" opacity=".6" filter="url(#g)"><text x="323" y="328">の</text><text x="323" y="396">め</text><text x="323" y="464">よ</text></g><g fill="#ffd9e8" stroke="#ff4a94" stroke-width="1.6"><text x="323" y="328">の</text><text x="323" y="396">め</text><text x="323" y="464">よ</text></g></g>
+  <!-- 左のジョッキ看板 -->
+  <path d="M22 500h92v112H22z" fill="#150c3c"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" ><g stroke="#3fdcff" stroke-width="7.800000000000001" opacity=".55" filter="url(#g)"><path d="M30 496h76q10 0 10 10v98q0 10-10 10H30q-10 0-10-10v-98q0-10 10-10z"/></g><g stroke="#3fdcff" stroke-width="3"><path d="M30 496h76q10 0 10 10v98q0 10-10 10H30q-10 0-10-10v-98q0-10 10-10z"/></g><g stroke="#fff" stroke-width="1.1400000000000001" opacity=".8"><path d="M30 496h76q10 0 10 10v98q0 10-10 10H30q-10 0-10-10v-98q0-10 10-10z"/></g></g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(43 538)"><g stroke="#ffe04d" stroke-width="7.800000000000001" opacity=".55" filter="url(#g)"><path d="M0 12h34v40q0 5-5 5H5q-5 0-5-5z"/><path d="M34 20h8q6 0 6 6v13q0 6-6 6h-8"/></g><g stroke="#ffe04d" stroke-width="3"><path d="M0 12h34v40q0 5-5 5H5q-5 0-5-5z"/><path d="M34 20h8q6 0 6 6v13q0 6-6 6h-8"/></g><g stroke="#fff" stroke-width="1.1400000000000001" opacity=".8"><path d="M0 12h34v40q0 5-5 5H5q-5 0-5-5z"/><path d="M34 20h8q6 0 6 6v13q0 6-6 6h-8"/></g></g><g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(43 538)"><g stroke="#fff3ff" stroke-width="6.760000000000001" opacity=".55" filter="url(#g)"><path d="M-2 12q-3-9 6-10 3-9 13-6 9-6 14 3 9 1 5 13z"/></g><g stroke="#fff3ff" stroke-width="2.6"><path d="M-2 12q-3-9 6-10 3-9 13-6 9-6 14 3 9 1 5 13z"/></g><g stroke="#fff" stroke-width="0.9880000000000001" opacity=".8"><path d="M-2 12q-3-9 6-10 3-9 13-6 9-6 14 3 9 1 5 13z"/></g></g><g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(43 538)"><g stroke="#ff8a3c" stroke-width="5.720000000000001" opacity=".55" filter="url(#g)"><path d="M10 26v18M18 24v22M26 26v18"/></g><g stroke="#ff8a3c" stroke-width="2.2"><path d="M10 26v18M18 24v22M26 26v18"/></g><g stroke="#fff" stroke-width="0.8360000000000001" opacity=".8"><path d="M10 26v18M18 24v22M26 26v18"/></g></g>
+  <!-- 奥の小さい看板 -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(156 470) scale(.8)"><g stroke="#4dffa6" stroke-width="6.760000000000001" opacity=".55" filter="url(#g)"><path d="M8 0h10v16q9 7 9 18v42q0 4-4 4H3q-4 0-4-4V34q0-11 9-18z"/></g><g stroke="#4dffa6" stroke-width="2.6"><path d="M8 0h10v16q9 7 9 18v42q0 4-4 4H3q-4 0-4-4V34q0-11 9-18z"/></g><g stroke="#fff" stroke-width="0.9880000000000001" opacity=".8"><path d="M8 0h10v16q9 7 9 18v42q0 4-4 4H3q-4 0-4-4V34q0-11 9-18z"/></g></g><g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(156 470) scale(.8)"><g stroke="#ff4a94" stroke-width="5.2" opacity=".55" filter="url(#g)"><path d="M3 42h20v20H3z"/></g><g stroke="#ff4a94" stroke-width="2"><path d="M3 42h20v20H3z"/></g><g stroke="#fff" stroke-width="0.76" opacity=".8"><path d="M3 42h20v20H3z"/></g></g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(206 560) scale(.62)"><g stroke="#3fdcff" stroke-width="6.760000000000001" opacity=".55" filter="url(#g)"><path d="M0 18h56q-1 22-18 26H18Q1 40 0 18z"/></g><g stroke="#3fdcff" stroke-width="2.6"><path d="M0 18h56q-1 22-18 26H18Q1 40 0 18z"/></g><g stroke="#fff" stroke-width="0.9880000000000001" opacity=".8"><path d="M0 18h56q-1 22-18 26H18Q1 40 0 18z"/></g></g><g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(206 560) scale(.62)"><g stroke="#ff8a3c" stroke-width="6.24" opacity=".55" filter="url(#g)"><path d="M8 18q4-12 12-8 6-10 14-3 10-3 14 11M22 8 50-10M28 6 56-10"/></g><g stroke="#ff8a3c" stroke-width="2.4"><path d="M8 18q4-12 12-8 6-10 14-3 10-3 14 11M22 8 50-10M28 6 56-10"/></g><g stroke="#fff" stroke-width="0.9119999999999999" opacity=".8"><path d="M8 18q4-12 12-8 6-10 14-3 10-3 14 11M22 8 50-10M28 6 56-10"/></g></g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" ><g stroke="#c04dff" stroke-width="6.760000000000001" opacity=".55" filter="url(#g)"><path d="M128 660 20 764M262 660 372 766"/></g><g stroke="#c04dff" stroke-width="2.6"><path d="M128 660 20 764M262 660 372 766"/></g><g stroke="#fff" stroke-width="0.9880000000000001" opacity=".8"><path d="M128 660 20 764M262 660 372 766"/></g></g>
 </svg>
 <div class="home">
   <header>
-    <button id="count" aria-label="プレイヤーの一覧を開く"></button>
-    <button id="add">プレイヤー追加</button>
+    <button id="count" class="tube" aria-label="プレイヤーの一覧を開く"></button>
+    <button id="add" class="tube">プレイヤー追加</button>
   </header>
   <nav class="apps" id="apps" aria-label="ゲーム"></nav>
 </div>
 <dialog id="dlg" aria-labelledby="dt"><div class="sheet">
-  <h2 id="dt">プレイヤー</h2><div id="rows"></div>
-  <button class="done" id="done">閉じる</button>
+  <h2 id="dt" class="glow">プレイヤー</h2><div id="rows"></div>
+  <button class="done tube" id="done">閉じる</button>
 </div></dialog>
 
 <script src="shared/players.js"></script>
 <script>
 // ゲームを足すときは、games/ にフォルダを作ってここに1行足す
 const GAMES = [
-  { name: 'マスハイ', url: 'games/masuhai/', icon: `
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#0f4a40"/>
-    <rect x="9" y="9" width="46" height="46" rx="3" fill="#e2b377"/><path d="M9 9l8 8M55 9l-8 8M9 55l8-8M55 55l-8-8" stroke="#a8743c" stroke-width="2"/>
-    <rect x="17" y="17" width="30" height="30" fill="#f2a51a"/><rect x="21" y="22" width="13" height="13" rx="2.5" fill="#fff" opacity=".75" transform="rotate(-14 27 28)"/><rect x="31" y="31" width="12" height="12" rx="2.5" fill="#fff" opacity=".55" transform="rotate(18 37 37)"/></svg>` },
+  { name: 'マスハイ', url: 'games/masuhai/', icon: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#150c3c"/><g fill="none" stroke-linejoin="round" ><g stroke="#ffe04d" stroke-width="6.760000000000001" opacity=".3"><rect x="9" y="9" width="46" height="46" rx="7"/></g><g stroke="#ffe04d" stroke-width="2.6"><rect x="9" y="9" width="46" height="46" rx="7"/></g><g stroke="#fff" stroke-width="0.9099999999999999" opacity=".85"><rect x="9" y="9" width="46" height="46" rx="7"/></g></g><g fill="none" stroke-linejoin="round" ><g stroke="#ff4a94" stroke-width="6.24" opacity=".3"><rect x="17" y="17" width="30" height="30" rx="4"/></g><g stroke="#ff4a94" stroke-width="2.4"><rect x="17" y="17" width="30" height="30" rx="4"/></g><g stroke="#fff" stroke-width="0.84" opacity=".85"><rect x="17" y="17" width="30" height="30" rx="4"/></g></g><g fill="none" stroke-linejoin="round" transform="rotate(-14 27 28)"><g stroke="#3fdcff" stroke-width="4.9399999999999995" opacity=".3"><rect x="22" y="23" width="11" height="11" rx="2"/></g><g stroke="#3fdcff" stroke-width="1.9"><rect x="22" y="23" width="11" height="11" rx="2"/></g><g stroke="#fff" stroke-width="0.6649999999999999" opacity=".85"><rect x="22" y="23" width="11" height="11" rx="2"/></g></g><g fill="none" stroke-linejoin="round" transform="rotate(18 37 37)"><g stroke="#3fdcff" stroke-width="4.9399999999999995" opacity=".3"><rect x="31" y="31" width="11" height="11" rx="2"/></g><g stroke="#3fdcff" stroke-width="1.9"><rect x="31" y="31" width="11" height="11" rx="2"/></g><g stroke="#fff" stroke-width="0.6649999999999999" opacity=".85"><rect x="31" y="31" width="11" height="11" rx="2"/></g></g></svg>` },
 ];
 const $ = id => document.getElementById(id);
 $('apps').innerHTML = GAMES.map(g => `<a class="app" href="${g.url}">${g.icon}<span>${g.name}</span></a>`).join('');

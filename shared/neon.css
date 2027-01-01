@@ -1,0 +1,21 @@
+/* 全ゲーム共通のネオン配色。新しいゲームもこれを読み込んで色を揃える */
+:root{
+  --night:#0e0b30;--violet:#2c1463;--panel:#15103f;--off:#4a3f86;
+  --pink:#ff4a94;--yellow:#ffe04d;--cyan:#3fdcff;--green:#4dffa6;--orange:#ff8a3c;
+  --text:#fdf3ff;--soft:#c9bdf0;
+  --neon:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--text);background:var(--night);overflow:hidden;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:4px}
+[hidden]{display:none!important}
+/* 光る文字。--c で色を変える */
+.glow{font-family:var(--neon);font-weight:800;color:color-mix(in srgb,var(--c,var(--pink)) 35%,#fff);text-shadow:0 0 .08em var(--c,var(--pink)),0 0 .22em var(--c,var(--pink)),0 0 .6em var(--c,var(--pink))}
+/* ネオン管の枠。--c で色を変える */
+.tube{border:2.5px solid color-mix(in srgb,var(--c,var(--yellow)) 55%,#fff);border-radius:16px;
+  box-shadow:0 0 5px var(--c,var(--yellow)),0 0 16px color-mix(in srgb,var(--c,var(--yellow)) 60%,transparent),inset 0 0 5px var(--c,var(--yellow)),inset 0 0 14px color-mix(in srgb,var(--c,var(--yellow)) 35%,transparent)}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:480px;max-height:86dvh;overflow:auto;border-radius:24px 24px 0 0;background:#1a1350;color:var(--text);border-top:2.5px solid #ff9cc5;box-shadow:0 -2px 18px var(--pink)}
+dialog::backdrop{background:#060418c0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
