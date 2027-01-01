@@ -29,8 +29,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .pl{border-radius:10px;padding:8px 12px 9px;background:var(--deep);opacity:.72}
 .pl.on{background:var(--paper);color:var(--ink);opacity:1}
 .pl .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl .ln{display:flex;align-items:baseline;justify-content:space-between}
+.pl .ln{display:flex;align-items:baseline;justify-content:flex-start}
+.pl .hd{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.pl .nm{min-width:0}
 .pl b{font-family:var(--show);font-weight:400;font-size:38px;line-height:1.1}
+.pl .eq{font-size:16px;font-weight:700;margin-left:8px;white-space:nowrap}
 .pl .tot{font-size:13px;white-space:nowrap}
 .pl b.up{animation:pop .35s}
 @keyframes pop{40%{transform:scale(1.25)}}
@@ -74,12 +77,18 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .app{overflow-y:auto}
 .app>*{flex-shrink:0}
 .start{justify-content:flex-start}
-.start h1{font-family:var(--show);font-weight:400;font-size:54px;line-height:1.1;margin:6vh 0 18px}
+.start h1{font-family:var(--show);font-weight:400;font-size:54px;line-height:1.1;margin:2vh 0 14px}
 .start ol{margin:0 0 20px;padding-left:1.5em;font-size:16px;line-height:1.65}
 .start p{margin:0 0 10px;font-size:15px;line-height:1.6}
 .who{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .who button{min-height:46px;padding:0 16px;border-radius:10px;background:var(--deep);font-weight:700}
 .who button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.rate{background:var(--deep);border-radius:12px;padding:12px 16px 4px;margin-bottom:14px}
+.rate label{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700}
+.rate b{font-family:var(--show);font-weight:400;font-size:28px}
+.rate input{width:100%;height:36px;margin:0;accent-color:var(--amber)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;margin:0 0 8px}
+.ticks span{width:30px;text-align:center}.ticks span:first-child{text-align:left}.ticks span:last-child{text-align:right;padding-right:4px}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:480px;max-height:86dvh;border-radius:18px 18px 0 0;background:var(--paper);color:var(--ink);overflow:auto}
 dialog::backdrop{background:#041c18b0}
 .sheet{padding:20px 20px calc(env(safe-area-inset-bottom) + 20px)}
@@ -104,7 +113,11 @@ dialog::backdrop{background:#041c18b0}
     <li>解放を掘ったら、溜まり分の2倍を飲んで交代</li>
     <li>64マス掘り切って、飲んだ量が少ない方の勝ち</li>
   </ol>
-  <p><span id="one"></span>は、おちょこ1杯のお茶か水で。今は杯数が多いから、本物の酒ではやらない。</p>
+  <div class="rate"><label for="rate">溜まり分1につき<b id="rv"></b></label>
+    <input type="range" id="rate" min="1" max="4" step="1">
+    <div class="ticks" aria-hidden="true"><span>0.25</span><span>0.5</span><span>0.75</span><span>1</span></div>
+    <p id="est"></p></div>
+  <p><span id="one"></span>はおちょこ1杯。強い酒だとまだ多いから、お茶か水で。</p>
   <p id="need"></p>
   <div class="who" id="who"></div>
   <div class="act"><button class="big" id="go"></button></div>
@@ -129,15 +142,30 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const sg = n => n > 0 ? '＋' + n : n < 0 ? '−' + -n : '0';
 // 単位の「杯」の代わりに出すショットグラス
 const GLASS = '<svg class="cup" viewBox="0 0 30 34" role="img" aria-label="杯"><path d="M3 2h24l-4 30H7z" fill="#fff"/><path d="M4.6 9h20.8l-2.5 18.5H7.1z" fill="#d9780f"/><path d="M3 2h24l-4 30H7z" fill="none" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/></svg>';
-// 「3杯」を「3＋グラスの絵」にする
-const cup = h => h.replace(/(\d)杯/g, '$1' + GLASS);
+// レート：溜まり分1につき何杯飲むか
+const RATE_KEY = 'nomeyo.masuhai.rate', AVG = 32, PEAK = 18; // AVG/PEAKは自動対戦で出した目安（レート1の時）
+let rate = 0.25;
+try { const v = +localStorage.getItem(RATE_KEY); if ([0.25, 0.5, 0.75, 1].includes(v)) rate = v; } catch (e) {}
+// 「3杯」（溜まり分3）を、レートを掛けた「0.75＋グラスの絵」にする
+const cup = h => h.replace(/(\d+)杯/g, (_, n) => +(n * (s ? s.rate || 0.25 : rate)).toFixed(2) + GLASS);
 let s = null, chosen = [0, 1], shownS = [0, 0], hold = 0;
 
 function save() { try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch (e) {} }
 try { s = JSON.parse(localStorage.getItem(KEY)); if (s && (!s.tiles || s.tiles.length !== 64 || s.over)) s = null; } catch (e) { s = null; }
 
 /* ---- 開始画面 ---- */
+function drawRate() {
+  $('rate').value = rate * 4;
+  $('rate').setAttribute('aria-valuetext', rate + '杯');
+  $('rv').innerHTML = cup('1杯');
+  $('est').innerHTML = cup(`1人平均 約${AVG}杯、多い時は一度に約${PEAK}杯`);
+}
+$('rate').oninput = e => {
+  rate = e.target.value / 4; drawRate();
+  try { localStorage.setItem(RATE_KEY, rate); } catch (x) {}
+};
 function drawStart() {
+  drawRate();
   const l = Players.list();
   chosen = chosen.filter(i => i < l.length);
   $('need').textContent = l.length < 2 ? '2人で遊ぶゲーム。もう1人追加すると始められる。' : l.length > 2 ? '対戦する2人を選ぶ。' : '';
@@ -156,7 +184,7 @@ $('go').onclick = () => {
   if (l.length < 2) { Players.add(); chosen = [0, 1]; return drawStart(); }
   begin(chosen.slice().sort((a, b) => a - b).map(i => l[i].name));
 };
-function begin(names) { s = M.create(names); shownS = [0, 0]; hold = 0; save(); draw(); }
+function begin(names) { s = M.create(names); s.rate = rate; shownS = [0, 0]; hold = 0; save(); draw(); }
 function quit() { s = null; save(); draw(); }
 
 /* ---- 対戦画面 ---- */
@@ -183,8 +211,8 @@ function draw() {
   $('start').hidden = !!s; $('play').hidden = !s; $('over').innerHTML = '';
   if (!s) return drawStart();
   $('left').textContent = `残り${M.left(s)}マス`;
-  $('pls').innerHTML = s.p.map((p, i) => `<div class="pl${i === s.turn ? ' on' : ''}"><div class="nm">${esc(s.names[i])}${p.b ? '（ボトルキープ中）' : ''}</div>
-    <div class="ln"><b class="${p.s !== shownS[i] ? 'up' : ''}">${cup(p.s + '杯')}</b><span class="tot">飲んだ ${cup(p.d + '杯')}</span></div></div>`).join('');
+  $('pls').innerHTML = s.p.map((p, i) => `<div class="pl${i === s.turn ? ' on' : ''}"><div class="hd"><div class="nm">${esc(s.names[i])}</div><span class="tot">飲んだ ${cup(p.d + '杯')}</span></div>
+    <div class="ln"><b class="${p.s !== shownS[i] ? 'up' : ''}">${p.s}</b><span class="eq">${cup(p.s + '杯')}</span>${p.b ? '<span class="tot" style="margin-left:auto">ボトル有</span>' : ''}</div></div>`).join('');
   shownS = s.p.map(p => p.s);
   const [a, b] = message();
   $('msg').innerHTML = `<strong>${esc(a)}</strong><span>${cup(esc(b))}${s.link ? '（道連れ中）' : ''}</span>`;
@@ -233,7 +261,7 @@ $('act').onclick = e => {
 };
 $('over').onclick = e => {
   const o = e.target.dataset.o; if (!o) return;
-  if (o === 'again') return begin(s.names);
+  if (o === 'again') { rate = s.rate || 0.25; return begin(s.names); }
   if (o === 'quit') return quit();
   M.confirm(s); save(); draw();
 };
@@ -242,6 +270,7 @@ $('help').onclick = () => {
   const gs = [...new Set(Object.values(M.FX).map(f => f.g))];
   $('sheet').innerHTML = `<h2>ルール</h2><ul>
     <li>掘ったマスの数字は、周りに残っているチャージの合計。赤は掘る人、青は相手に増える分</li>
+    <li>飲む量は、溜まり分1につき${cup('1杯')}</li>
     <li>解放と効果マスは数字に出ない。解放がいくつあるかも分からない</li>
     <li>解放は溜まり分が0でも${cup('1杯')}飲む</li>
     <li>最後の1マスは、元の効果のあとに解放が起きる。掘った人は2倍、もう1人は溜まり分をそのまま飲む</li></ul>
@@ -255,7 +284,7 @@ $('dlg').onclick = e => {
   if (c || e.target === $('dlg')) $('dlg').close();
   if (c === 'quit') quit();
 };
-$('one').innerHTML = cup('1杯');
+$('one').innerHTML = '1' + GLASS;
 draw();
 </script>
 </body>
