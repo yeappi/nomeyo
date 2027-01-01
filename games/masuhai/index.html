@@ -70,6 +70,27 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
 .over .big+.big{margin-top:14px}
 .over .res{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:18px;font-weight:700;padding:8px 2px}
 .over .res b{--c:var(--pink);font-size:33px;white-space:nowrap}
+/* 掘った結果のポップアップ。マークが先に出て、結果が続く */
+.pop{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:20px;background:#070420a8}
+.card{width:100%;max-width:340px;max-height:92dvh;overflow:auto;border-width:4px;border-radius:26px;background:#120a36;padding:18px 18px 18px;text-align:center;animation:card .22s cubic-bezier(.2,1.5,.4,1)}
+@keyframes card{0%{transform:scale(.6)}}
+.card .mark{display:block;width:92px;height:92px;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 7px var(--c)) drop-shadow(0 0 18px var(--c));animation:mark .5s}
+@keyframes mark{0%{transform:scale(2);opacity:0}45%{transform:scale(1);opacity:1}60%{opacity:.35}72%{opacity:1}}
+.card .kind{font-size:19px;margin-top:2px}
+.card .after{animation:after .2s .42s backwards}
+@keyframes after{0%{opacity:0}}
+.card h2{font-size:42px;line-height:1.25;margin:4px 0}
+.card h2.long{font-size:34px}
+.card p{margin:0 0 6px;font-size:16px;line-height:1.5}
+.card .chg{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px;font-weight:700;padding:4px 6px}
+.card .chg span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .chg b{font-family:var(--neon);font-weight:800;font-size:25px;white-space:nowrap}
+.card .chg i{font-style:normal;color:var(--soft);font-size:20px}
+.card .dr{font-size:17px;font-weight:700;margin:4px 0}
+.card .dr b{--c:var(--pink);display:block;font-size:60px;line-height:1.2}
+.card .pair .dr b{font-size:44px}
+.card .btns{display:grid;gap:12px;margin-top:14px}
+.card .btns.h{grid-template-columns:1fr 1fr}
 /* 開始画面 */
 .start h1{--c:var(--pink);font-size:56px;line-height:1.2;margin:2vh 0 12px;padding-left:4px}
 .start ol{margin:0 0 20px;padding-left:1.5em;font-size:16px;line-height:1.65}
@@ -139,7 +160,7 @@ let rate = 0.25;
 try { const v = +localStorage.getItem(RATE_KEY); if ([0.25, 0.5, 0.75, 1].includes(v)) rate = v; } catch (e) {}
 // 「3杯」（溜まり分3）を、レートを掛けた「0.75＋グラスの絵」にする
 const cup = h => h.replace(/(\d+)杯/g, (_, n) => +(n * (s ? s.rate || 0.25 : rate)).toFixed(2) + GLASS);
-let s = null, chosen = [0, 1], shownS = [0, 0], hold = 0;
+let s = null, chosen = [0, 1], shownS = [0, 0], popAt = 0;
 
 function save() { try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch (e) {} }
 try { s = JSON.parse(localStorage.getItem(KEY)); if (s && (!s.tiles || s.tiles.length !== 64 || s.over)) s = null; } catch (e) { s = null; }
@@ -175,7 +196,7 @@ $('go').onclick = () => {
   if (l.length < 2) { Players.add(); chosen = [0, 1]; return drawStart(); }
   begin(chosen.slice().sort((a, b) => a - b).map(i => l[i].name));
 };
-function begin(names) { s = M.create(names); s.rate = rate; shownS = [0, 0]; hold = 0; save(); draw(); }
+function begin(names) { s = M.create(names); s.rate = rate; shownS = [0, 0]; save(); draw(); }
 function quit() { s = null; save(); draw(); }
 
 /* ---- 対戦画面 ---- */
@@ -212,10 +233,64 @@ function draw() {
   $('act').innerHTML = s.ask === 'flush' ? `<div class="two"><button class="big tube" data-a="1">${cup('1杯')}飲んで流す</button><button class="big sub tube" data-a="0">流さない</button></div>`
     : s.ask === 'janken' ? `<div class="two">${s.names.map((x, i) => `<button class="big tube" data-a="${i}">${esc(x)}の負け</button>`).join('')}</div>`
     : `<button class="big tube" data-stop ${M.canStop(s) ? '' : 'disabled'}>${s.ask === 'show' ? '公開するマスを選ぶ' : s.picking ? `${esc(s.names[1 - s.turn])}が選ぶ` : s.must ? `あと${s.must}マス掘ったら降りられる` : n ? cup(`${n}杯飲んで降りる`) : '飲まずに降りる'}</button>`;
-  if (s.notice || s.over) {
-    const wait = hold; hold = 0;
-    wait ? setTimeout(drawOver, wait) : drawOver();
+  if (s.pop) drawPop();
+  else if (s.notice || s.over) drawOver();
+}
+
+/* ---- 掘った結果のポップアップ ---- */
+const MARK = {
+  plus: '<path d="M20 22h60l-9 62H29z"/><path d="M50 38v30M35 53h30"/>',
+  minus: '<path d="M20 22h60l-9 62H29z"/><path d="M36 53h28"/>',
+  release: '<path d="M50 6l9 22 20-12-7 23 23 4-20 14 15 18-24-2 1 24-17-17-17 17 1-24-24 2 15-18L5 43l23-4-7-23 20 12z"/><path d="M50 38v16M50 64v1"/>',
+  special: '<path d="M50 8l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 39l30-3z"/>',
+};
+function kindOf(t) {
+  if (t.k === 'release') return { mark: 'release', label: '解放', c: 'orange' };
+  if (M.FX[t.k]) return { mark: 'special', label: '特殊', c: 'green' };
+  return { mark: t.v > 0 ? 'plus' : 'minus', label: 'チャージ', c: t.k === 'self' ? 'pink' : 'cyan' };
+}
+function drawPop() {
+  const o = s.pop, t = s.tiles[o.i], K = kindOf(t), name = esc(tileName(t)), other = esc(s.names[1 - s.turn]);
+  const btn = (act, label, sub) => `<button class="big${sub ? ' sub' : ''} tube" data-p="${act}">${label}</button>`;
+  const n = s.notice && !s.notice.over ? s.notice : null; // 最後の1マスの分は、閉じた後に別の画面で出す
+  let body = '', btns = '', side = false;
+  if (M.FX[t.k]) body += `<p>${cup(M.FX[t.k].d)}</p>`;
+  if (t.k === 'release' && n) {
+    const f = o.from[s.turn], got = n.drinks[0].n;
+    body += `<p>${!f ? '溜まり分0でも飲む' : got === f ? `溜まり分${f}。ボトルキープで3倍なし` : `溜まり分${f} × 3`}</p>`;
   }
+  if (n) body += `<div class="${n.drinks.length > 1 ? 'pair' : ''}">${n.drinks.map(d => `<div class="dr">${esc(s.names[d.p])}<b class="glow">${cup(d.n + '杯')}</b></div>`).join('')}</div>`;
+  else if (!o.peek && !s.ask && t.k !== 'release') {
+    const ch = s.names.map((x, i) => o.from[i] === o.to[i] ? '' : `<div class="chg"><span>${esc(x)}</span><b><i>${o.from[i]} →</i> ${o.to[i]}</b></div>`).join('');
+    body += ch || (['self', 'opp', 'swap', 'push', 'split', 'treat', 'half', 'boost', 'janken'].includes(t.k) ? '<p>溜まり分は変わらない</p>' : '');
+  }
+  if (o.peek) { body = '<p>このマスの中身を公開。効果はまだ出ない</p>'; }
+  if (s.ask === 'flush' && !o.peek) btns = btn('flush1', cup('1杯') + '飲んで流す') + btn('flush0', '流さない', 1);
+  else if (s.ask === 'janken') {
+    body += `<p>${cup((s.p[0].s + s.p[1].s) + '杯')}分をかけて勝負。負けたのは？</p>`; side = true;
+    btns = s.names.map((x, i) => btn('janken' + i, esc(x), i)).join('');
+  }
+  else if (s.ask === 'show') btns = btn('close', '公開するマスを選ぶ');
+  else if (n) btns = btn('ok', n.next ? `${other}の番へ` : '続ける');
+  else if (s.notice) btns = btn('close', '最後の1マスの結果へ');
+  else if (s.picking) btns = btn('close', `${other}が次のマスを選ぶ`);
+  else if (M.canStop(s)) {
+    const k = s.p[s.turn].s;
+    btns = btn('close', 'まだ掘る') + btn('stop', k ? cup(`${k}杯飲んで降りる`) : '飲まずに降りる', 1);
+  } else btns = btn('close', `次を掘る（あと${s.must}マス）`);
+  $('over').innerHTML = `<div class="pop" role="dialog" aria-label="${K.label} ${name}"><div class="card tube" style="--c:var(--${K.c})">
+    <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linejoin="round" stroke-linecap="round"><g stroke="var(--${K.c})" stroke-width="7">${MARK[K.mark]}</g><g stroke="#fff" stroke-width="2.6">${MARK[K.mark]}</g></g></svg>
+    <div class="kind glow">${K.label}</div>
+    <div class="after">${t.k === 'release' ? '' : `<h2 class="glow${name.length > 5 ? ' long' : ''}">${name}</h2>`}${body}<div class="btns${side ? ' h' : ''}">${btns}</div></div></div></div>`;
+}
+function popAct(a) {
+  if (Date.now() - popAt < 450) return; // マスの連打でそのまま閉じないように
+  s.pop = null;
+  if (a === 'ok') M.confirm(s);
+  else if (a === 'stop') M.stop(s);
+  else if (a.startsWith('flush')) M.answer(s, a === 'flush1');
+  else if (a.startsWith('janken')) M.answer(s, +a.slice(-1));
+  save(); draw();
 }
 function drawOver() {
   if (!s) return;
@@ -235,14 +310,14 @@ function drawOver() {
   $('over').querySelector('button')?.focus({ preventScroll: true });
 }
 $('board').onclick = e => {
-  const b = e.target.closest('[data-i]'); if (!b || s.notice || s.over) return;
+  const b = e.target.closest('[data-i]'); if (!b || s.pop || s.notice || s.over) return;
   const i = +b.dataset.i;
-  const ok = s.ask === 'show' ? M.answer(s, i) : M.dig(s, i);
-  if (!ok) return;
-  if (s.notice) hold = 650; // 何を引いたか見せてから飲む画面を出す
+  const peek = s.ask === 'show', from = s.p.map(p => p.s);
+  if (!(peek ? M.answer(s, i) : M.dig(s, i))) return;
+  s.pop = { i, peek, from, to: s.p.map(p => p.s) };
+  popAt = Date.now();
   if (navigator.vibrate) navigator.vibrate(s.last.k === 'release' ? [60, 40, 120] : 12);
   save(); draw();
-  if (s.last && s.last.k === 'release') $('msg').innerHTML = '<strong class="glow">解放！</strong>';
 };
 $('act').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -251,6 +326,13 @@ $('act').onclick = e => {
   save(); draw();
 };
 $('over').onclick = e => {
+  const pb = e.target.closest('[data-p]');
+  if (pb) return popAct(pb.dataset.p);
+  // 枠の外を押したら盤に戻る。選ばないと進めない時は閉じない
+  if (s && s.pop) {
+    if (!e.target.closest('.card') && $('over').querySelector('[data-p=close]')) popAct('close');
+    return;
+  }
   const o = e.target.dataset.o; if (!o) return;
   if (o === 'again') { rate = s.rate || 0.25; return begin(s.names); }
   if (o === 'quit') return quit();
