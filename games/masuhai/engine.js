@@ -1,6 +1,6 @@
 /* マスハイのルール部分。画面には触らない（バランス調整はここだけ直せばいい） */
 (function (root) {
-  const SIZE = 8, MIN_DIG = 3, RELEASE = 3; // RELEASE: 解放で飲む倍率
+  const SIZE = 8, MIN_DIG = 3, RELEASE = 3; // RELEASE: ハズレで飲む倍率
 
   // d は2人用、m は3人以上の時の説明。
   // 効果マス。系統ごとに1種 + 残りから1種 = 5種を2マスずつ入れる
@@ -17,8 +17,8 @@
     more:    { g: '掘り', n: 'もう1軒', d: 'あと2マス掘るまでやめられない' },
     pick:    { g: '掘り', n: '指名', d: '次に掘るマスは相手が決める', m: '次に掘るマスは、次の番の人が決める' },
     show:    { g: '掘り', n: 'ご開帳', d: '好きな1マスを全員に公開。効果はまだ出ない' },
-    link:    { g: '勝負', n: '道連れ', d: '次の解放で、もう1人も自分の溜まりを飲む', m: '次の解放で、他の全員も自分の溜まりを飲む' },
-    bottle:  { g: '勝負', n: 'ボトルキープ', d: '次に自分が解放を踏んでも3倍にならない' },
+    link:    { g: '勝負', n: '道連れ', d: '次のハズレで、もう1人も自分の溜まりを飲む', m: '次のハズレで、他の全員も自分の溜まりを飲む' },
+    bottle:  { g: '勝負', n: 'ボトルキープ', d: '次に自分がハズレを踏んでも3倍にならない' },
     janken:  { g: '勝負', n: 'じゃんけん', d: '負けた方が2人分を全部背負う', m: '負けた1人が全員分を背負う' },
     cheers:  { g: '勝負', n: '乾杯', d: '全員1杯飲む。溜まりはそのまま' },
   };
@@ -53,7 +53,7 @@
     const release = 5 + Math.floor(rnd() * 4); // 5〜8。数は画面に出さない
     const tiles = [];
     for (const [k, v, n] of CHARGE) for (let i = 0; i < n; i++) tiles.push({ k, v });
-    // 解放の数に合わせてチャージを増減し、必ず64マスにする
+    // ハズレの数に合わせてチャージを増減し、必ず64マスにする
     const drop = (k, v) => tiles.splice(tiles.findIndex(t => t.k === k && t.v === v), 1);
     if (release === 5) tiles.push({ k: 'opp', v: 1 });
     if (release >= 7) drop('opp', 1);
@@ -95,6 +95,14 @@
     return { self: sum('self'), opp: sum('opp') };
   }
 
+  // 周りの未開封を掘ると、どちらが増えやすいか。+なら掘る人、-なら相手。強さは1〜3、0は五分。未開封が無ければ null
+  function lean(s, i) {
+    const h = hint(s, i);
+    if (!h) return null;
+    const d = (h.self - h.opp) / around(i).filter(j => !s.tiles[j].open).length, a = Math.abs(d);
+    return Math.sign(d) * (a < 0.12 ? 0 : a < 0.45 ? 1 : a < 0.9 ? 2 : 3);
+  }
+
   const add = (pl, n) => { pl.s = Math.max(0, pl.s + n); };
 
   function notice(s, title, drinks, opt) {
@@ -111,7 +119,7 @@
       for (const i of others(s)) { drinks.push({ p: i, n: s.p[i].s }); s.p[i].s = 0; }
       s.link = false;
     }
-    notice(s, final ? '最後の1マス' : '解放', drinks, final ? { over: true } : { next: true });
+    notice(s, final ? '最後の1マス' : 'ハズレ', drinks, final ? { over: true } : { next: true });
   }
 
   // 1人を狙う効果
@@ -206,5 +214,5 @@
     else if (n.next) { s.turn = nextOf(s); s.must = MIN_DIG; s.dug = 0; s.picking = false; s.last = null; }
   }
 
-  root.Masuhai = { SIZE, MIN_DIG, RELEASE, FX, create, dig, answer, stop, confirm, canStop, left, hint, around, nextOf, others, total };
+  root.Masuhai = { SIZE, MIN_DIG, RELEASE, FX, create, dig, answer, stop, confirm, canStop, left, hint, lean, around, nextOf, others, total };
 })(typeof window === 'undefined' ? module.exports : window);
