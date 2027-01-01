@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>マスハイ</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f4a40">
+<link rel="icon" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+:root{--green:#0f4a40;--deep:#09332c;--wood:#e2b377;--edge:#a8743c;--amber:#f2a51a;--paper:#fff3d6;--ink:#2b1a10;--self:#cf2a1b;--opp:#1859b0;
+  --show:"Dela Gothic One","Hiragino Sans","Noto Sans JP",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--green);color:var(--paper);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+.app{height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 12px)}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
+.top>*{height:44px;display:flex;align-items:center;padding:0 8px;color:inherit;text-decoration:none}
+/* 2人の溜まり分 */
+.pls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pl{border-radius:10px;padding:8px 12px 9px;background:var(--deep);opacity:.72}
+.pl.on{background:var(--paper);color:var(--ink);opacity:1}
+.pl .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .ln{display:flex;align-items:baseline;justify-content:space-between}
+.pl b{font-family:var(--show);font-weight:400;font-size:38px;line-height:1.1}
+.pl b small{font-size:15px;margin-left:2px}
+.pl .tot{font-size:13px}
+.pl b.up{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.25)}}
+.msg{min-height:58px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 4px}
+.msg strong{font-family:var(--show);font-weight:400;font-size:21px;line-height:1.25}
+.msg span{font-size:14px;line-height:1.4}
+/* 升の盤 */
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(100%,calc(100dvh - 345px));min-width:min(100%,290px);margin:0 auto}
+.t{aspect-ratio:1;position:relative;min-width:0;border-radius:3px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--show);line-height:1}
+.t.shut{background:var(--wood);box-shadow:inset 0 0 0 4px #d19d5c,inset 0 0 0 5px var(--edge),0 2px 0 #6d4620}
+.t.shut:active{transform:translateY(2px);box-shadow:inset 0 0 0 4px #d19d5c,inset 0 0 0 5px var(--edge)}
+.t.shown{font-size:10px;color:var(--ink);background:#ffd98f;text-align:center}
+.t.open{background:#f8e7bf;gap:3px;font-size:clamp(13px,4vw,18px)}
+.t.open i{font-style:normal;position:absolute}
+.t.open .a{top:12%;left:13%}.t.open .b{bottom:12%;right:13%}
+.t.open .a{color:var(--self)}.t.open .b{color:var(--opp)}
+.t.open .z{opacity:.32}
+.t.now{box-shadow:0 0 0 3px var(--amber);z-index:1;animation:open .28s}
+@keyframes open{0%{transform:scale(.6) rotate(-8deg)}}
+.key{display:flex;justify-content:center;gap:18px;font-size:13px;font-weight:600}
+.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;background:var(--self);box-shadow:0 0 0 2px #f8e7bf}
+.key .o i{background:#1859b0}
+.act{margin-top:auto}
+.big{width:100%;min-height:56px;border-radius:12px;background:var(--amber);color:var(--ink);font-weight:800;font-size:18px;padding:8px}
+.big:disabled{background:var(--deep);color:#b7cdbf}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sub{background:var(--paper)}
+/* 飲む画面 */
+.over{position:fixed;inset:0;z-index:5;background:var(--amber);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);animation:fill .38s cubic-bezier(.2,.8,.3,1)}
+@keyframes fill{0%{clip-path:inset(100% 0 0 0)}100%{clip-path:inset(0)}}
+.over h2{font-family:var(--show);font-weight:400;font-size:28px;margin:0 0 20px}
+.over .dr{margin:8px 0;font-size:20px;font-weight:700}
+.over .dr b{display:block;font-family:var(--show);font-weight:400;font-size:84px;line-height:1.1}
+.over .dr b small{font-size:30px;margin-left:4px}
+.over.pair .dr b{font-size:60px}
+.over .big{max-width:360px;background:var(--ink);color:var(--paper);margin-top:28px}
+.over .res{width:100%;max-width:320px;display:flex;justify-content:space-between;align-items:baseline;font-size:19px;font-weight:700;padding:10px 0;border-bottom:2px solid #2b1a1040}
+.over .res b{font-family:var(--show);font-weight:400;font-size:34px}
+/* 開始画面 */
+.app{overflow-y:auto}
+.app>*{flex-shrink:0}
+.start{justify-content:flex-start}
+.start h1{font-family:var(--show);font-weight:400;font-size:54px;line-height:1.1;margin:6vh 0 18px}
+.start ol{margin:0 0 20px;padding-left:1.5em;font-size:16px;line-height:1.65}
+.start p{margin:0 0 10px;font-size:15px;line-height:1.6}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.who button{min-height:46px;padding:0 16px;border-radius:10px;background:var(--deep);font-weight:700}
+.who button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:480px;max-height:86dvh;border-radius:18px 18px 0 0;background:var(--paper);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#041c18b0}
+.sheet{padding:20px 20px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h2{font-family:var(--show);font-weight:400;font-size:21px;margin:0 0 8px}
+.sheet h3{font-size:15px;margin:16px 0 4px}
+.sheet p,.sheet li{font-size:15px;line-height:1.6;margin:0}
+.sheet ul{margin:0;padding-left:1.2em}
+.sheet dl{margin:0}.sheet dl div{padding:5px 0;font-size:15px;line-height:1.45}
+.sheet dt{font-weight:800;display:inline}.sheet dd{display:inline;margin:0 0 0 8px}
+.sheet .hit dt{background:var(--amber);padding:1px 5px;border-radius:3px}
+.sheet .big{margin-top:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="app start" id="start">
+  <div class="top"><a href="../../">ホーム</a></div>
+  <h1>マスハイ</h1>
+  <ol>
+    <li>番が来たら、最低3マス掘る</li>
+    <li>そのあとは、溜まり分を飲んで降りるか、まだ掘るか選ぶ</li>
+    <li>解放を掘ったら、溜まり分の2倍を飲んで交代</li>
+    <li>64マス掘り切って、飲んだ量が少ない方の勝ち</li>
+  </ol>
+  <p>お茶でも水でもできる。1口の量は自分たちで決めて。</p>
+  <p id="need"></p>
+  <div class="who" id="who"></div>
+  <div class="act"><button class="big" id="go"></button></div>
+</main>
+
+<main class="app" id="play" hidden>
+  <div class="top"><a href="../../">ホーム</a><span id="left"></span><button id="help">ルール</button></div>
+  <div class="pls" id="pls"></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="board" id="board"></div>
+  <div class="key"><span><i></i>掘る人に増える分</span><span class="o"><i></i>相手に増える分</span></div>
+  <div class="act" id="act"></div>
+</main>
+<div id="over"></div>
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+
+<script src="../../shared/players.js"></script>
+<script src="engine.js"></script>
+<script>
+const M = Masuhai, $ = id => document.getElementById(id), KEY = 'nomeyo.masuhai';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sg = n => n > 0 ? '＋' + n : n < 0 ? '−' + -n : '0';
+let s = null, chosen = [0, 1], shownS = [0, 0], hold = 0;
+
+function save() { try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch (e) {} }
+try { s = JSON.parse(localStorage.getItem(KEY)); if (s && (!s.tiles || s.tiles.length !== 64 || s.over)) s = null; } catch (e) { s = null; }
+
+/* ---- 開始画面 ---- */
+function drawStart() {
+  const l = Players.list();
+  chosen = chosen.filter(i => i < l.length);
+  $('need').textContent = l.length < 2 ? '2人で遊ぶゲーム。もう1人追加すると始められる。' : l.length > 2 ? '対戦する2人を選ぶ。' : '';
+  $('who').innerHTML = l.map((p, i) => `<button data-i="${i}" aria-pressed="${chosen.includes(i)}">${esc(p.name)}</button>`).join('');
+  $('go').textContent = l.length < 2 ? 'プレイヤー追加' : 'はじめる';
+  $('go').disabled = l.length >= 2 && chosen.length !== 2;
+}
+$('who').onclick = e => {
+  const b = e.target.closest('button'); if (!b || Players.list().length < 3) return;
+  const i = +b.dataset.i;
+  chosen = chosen.includes(i) ? chosen.filter(x => x !== i) : [...chosen, i].slice(-2);
+  drawStart();
+};
+$('go').onclick = () => {
+  const l = Players.list();
+  if (l.length < 2) { Players.add(); chosen = [0, 1]; return drawStart(); }
+  begin(chosen.slice().sort((a, b) => a - b).map(i => l[i].name));
+};
+function begin(names) { s = M.create(names); shownS = [0, 0]; hold = 0; save(); draw(); }
+function quit() { s = null; save(); draw(); }
+
+/* ---- 対戦画面 ---- */
+const tileName = t => t.k === 'self' ? '自分' + sg(t.v) : t.k === 'opp' ? '相手' + sg(t.v) : t.k === 'release' ? '解放' : M.FX[t.k].n;
+function message() {
+  const me = s.names[s.turn], L = s.last;
+  if (s.ask === 'show') return ['ご開帳', '公開するマスを1つ選ぶ'];
+  if (s.ask === 'janken') return ['じゃんけん', `本当にじゃんけんして、負けた方が${s.p[0].s + s.p[1].s}口分を背負う`];
+  if (s.ask === 'flush') return ['お流し', '1口飲めば全員0にして交代できる'];
+  if (!L) return [`${me}の番`, `最低${M.MIN_DIG}マス掘る`];
+  if (s.picking) return ['指名', `次に掘るマスは${s.names[1 - s.turn]}が選ぶ`];
+  const rest = s.must ? `あと${s.must}マスは掘る` : '降りるか、まだ掘るか';
+  return M.FX[L.k] ? [M.FX[L.k].n, M.FX[L.k].d] : [tileName(L), rest];
+}
+function tile(t, i) {
+  const now = s.last && s.last.i === i ? ' now' : '';
+  if (!t.open) return `<button class="t shut${t.shown ? ' shown' : ''}" data-i="${i}" aria-label="${(i >> 3) + 1}段${i % 8 + 1}列 ${t.shown ? tileName(t) : '未開封'}">${t.shown ? esc(tileName(t)) : ''}</button>`;
+  const h = M.hint(s, i);
+  if (!h) return `<div class="t open${now}"></div>`;
+  const f = n => n < 0 ? '−' + -n : n;
+  return `<div class="t open${now}"><i class="a${h.self ? '' : ' z'}">${f(h.self)}</i><i class="b${h.opp ? '' : ' z'}">${f(h.opp)}</i></div>`;
+}
+function draw() {
+  $('start').hidden = !!s; $('play').hidden = !s; $('over').innerHTML = '';
+  if (!s) return drawStart();
+  $('left').textContent = `残り${M.left(s)}マス`;
+  $('pls').innerHTML = s.p.map((p, i) => `<div class="pl${i === s.turn ? ' on' : ''}"><div class="nm">${esc(s.names[i])}${p.b ? '（ボトルキープ中）' : ''}</div>
+    <div class="ln"><b class="${p.s !== shownS[i] ? 'up' : ''}">${p.s}<small>口</small></b><span class="tot">飲んだ ${p.d}</span></div></div>`).join('');
+  shownS = s.p.map(p => p.s);
+  const [a, b] = message();
+  $('msg').innerHTML = `<strong>${esc(a)}</strong><span>${esc(b)}${s.link ? '（道連れ中）' : ''}</span>`;
+  $('board').innerHTML = s.tiles.map(tile).join('');
+  const n = s.p[s.turn].s;
+  $('act').innerHTML = s.ask === 'flush' ? '<div class="two"><button class="big" data-a="1">1口飲んで流す</button><button class="big sub" data-a="0">流さない</button></div>'
+    : s.ask === 'janken' ? `<div class="two">${s.names.map((x, i) => `<button class="big" data-a="${i}">${esc(x)}の負け</button>`).join('')}</div>`
+    : `<button class="big" data-stop ${M.canStop(s) ? '' : 'disabled'}>${s.ask === 'show' ? '公開するマスを選ぶ' : s.picking ? `${esc(s.names[1 - s.turn])}が選ぶ` : s.must ? `あと${s.must}マス掘ったら降りられる` : n ? `${n}口飲んで降りる` : '飲まずに降りる'}</button>`;
+  if (s.notice || s.over) {
+    const wait = hold; hold = 0;
+    wait ? setTimeout(drawOver, wait) : drawOver();
+  }
+}
+function drawOver() {
+  if (!s) return;
+  const n = s.notice;
+  if (s.over) {
+    const [x, y] = s.p.map(p => p.d), w = x === y ? -1 : x < y ? 0 : 1;
+    $('over').innerHTML = `<div class="over" role="dialog"><h2>${w < 0 ? '引き分け' : esc(s.names[w]) + 'の勝ち'}</h2>
+      ${s.p.map((p, i) => `<div class="res"><span>${esc(s.names[i])}</span><b>${p.d}口</b></div>`).join('')}
+      <button class="big" data-o="again">もう1回</button><button class="big sub" style="margin-top:10px;background:var(--paper);color:var(--ink)" data-o="quit">終わる</button></div>`;
+  } else if (n) {
+    const next = n.over ? '結果を見る' : n.next ? `${esc(s.names[1 - s.turn])}の番へ` : '続ける';
+    $('over').innerHTML = `<div class="over${n.drinks.length > 1 ? ' pair' : ''}" role="dialog"><h2>${esc(n.title)}</h2>
+      ${n.drinks.map(d => `<div class="dr">${esc(s.names[d.p])}<b>${d.n}<small>口</small></b></div>`).join('') || '<div class="dr">飲まずに交代</div>'}
+      ${n.cheers ? '<div>乾杯でもう1口ずつ</div>' : ''}
+      <button class="big" data-o="ok">${next}</button></div>`;
+  }
+  $('over').querySelector('button')?.focus({ preventScroll: true });
+}
+$('board').onclick = e => {
+  const b = e.target.closest('[data-i]'); if (!b || s.notice || s.over) return;
+  const i = +b.dataset.i;
+  const ok = s.ask === 'show' ? M.answer(s, i) : M.dig(s, i);
+  if (!ok) return;
+  if (s.notice) hold = 650; // 何を引いたか見せてから飲む画面を出す
+  if (navigator.vibrate) navigator.vibrate(s.last.k === 'release' ? [60, 40, 120] : 12);
+  save(); draw();
+  if (s.last && s.last.k === 'release') $('msg').innerHTML = '<strong>解放！</strong>';
+};
+$('act').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if ('stop' in b.dataset) M.stop(s);
+  else M.answer(s, s.ask === 'flush' ? b.dataset.a === '1' : +b.dataset.a);
+  save(); draw();
+};
+$('over').onclick = e => {
+  const o = e.target.dataset.o; if (!o) return;
+  if (o === 'again') return begin(s.names);
+  if (o === 'quit') return quit();
+  M.confirm(s); save(); draw();
+};
+$('help').onclick = () => {
+  const hit = new Set(s.tiles.filter(t => t.open || t.shown).map(t => t.k));
+  const gs = [...new Set(Object.values(M.FX).map(f => f.g))];
+  $('sheet').innerHTML = `<h2>ルール</h2><ul>
+    <li>掘ったマスの数字は、周りに残っているチャージの合計。赤は掘る人、青は相手に増える分</li>
+    <li>解放と効果マスは数字に出ない。解放がいくつあるかも分からない</li>
+    <li>解放は溜まり分が0でも1口飲む</li>
+    <li>最後の1マスは、元の効果のあとに解放が起きる。掘った人は2倍、もう1人は溜まり分をそのまま飲む</li></ul>
+    <h2 style="margin-top:22px">効果マス</h2><p>毎回この中から5種だけ入る。色つきは今回もう出たもの。</p>
+    ${gs.map(g => `<h3>${g}</h3><dl>${Object.entries(M.FX).filter(([, f]) => f.g === g).map(([k, f]) => `<div class="${hit.has(k) ? 'hit' : ''}"><dt>${f.n}</dt><dd>${f.d}</dd></div>`).join('')}</dl>`).join('')}
+    <button class="big" data-c="close">閉じる</button><button class="big sub" style="background:none;text-decoration:underline;margin-top:4px" data-c="quit">この対戦をやめる</button>`;
+  $('dlg').showModal(); $('dlg').scrollTop = 0;
+};
+$('dlg').onclick = e => {
+  const c = e.target.dataset.c;
+  if (c || e.target === $('dlg')) $('dlg').close();
+  if (c === 'quit') quit();
+};
+draw();
+</script>
+</body>
+</html>
