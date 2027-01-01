@@ -1,7 +1,11 @@
 /* キングスカップのルール部分。画面には触らない */
 (function (root) {
   const SUITS = ['S', 'H', 'D', 'C'];
-  const SHOT = 1; // ショット1杯分
+  /* 人数ごとの重さ [グイ1回, 真ん中の杯]（レート1の時の杯数）
+     どの人数でも1人平均が約40杯（レート1）になり、マスハイと揃う。自動対戦で出した値 */
+  const WEIGHT = { 2: [3, 8], 3: [2, 4], 4: [2, 10], 5: [3, 5], 6: [3, 9], 7: [3, 12], 8: [4, 5], 9: [4, 8], 10: [4, 8], 11: [4, 12], 12: [4, 12] };
+  const AVG = 40;
+  const amounts = (n, rate) => { const w = WEIGHT[Math.min(12, Math.max(2, n))]; return { gui: w[0] * rate, cup: w[1] * rate }; };
   const GAP = 3;  // 隣り合うこの枚数分の隙間ができたら、輪が切れる
 
   /* 数字ごとの指示
@@ -24,8 +28,8 @@
     10: { t: '次のターンは3枚引く', d: '引いた人の、次の番から', act: 'triple' },
     11: { t: '好きなルールを作る', d: '破った人はグイ。ゲームが終わるまで続く', act: 'rule' },
     12: { t: 'クエスチョンマスター', d: '引いた人の質問に答えたらグイ。次のQが出たら交代', act: 'qm' },
-    13: { t: '4枚目を引いた人がショット', act: 'king' },
-    JOKER: { t: '2枚目を引いた人がショット2杯', act: 'joker' },
+    13: { t: '4枚目を引いた人が、真ん中の杯を飲み干す', act: 'king' },
+    JOKER: { t: '2枚目を引いた人が、真ん中の杯の2倍を飲む', act: 'joker' },
   };
 
   /* 2人用。相手が1人しかいないと意味が重なるカードを差し替える */
@@ -53,7 +57,7 @@
     deck.push({ r: 'JOKER', s: 'R' }, { r: 'JOKER', s: 'B' });
     for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
     return {
-      deck, rate, names: players.map(p => p.name), sex: players.map(p => p.sex || ''), d: players.map(() => 0),
+      deck, rate, ...amounts(players.length, rate), names: players.map(p => p.name), sex: players.map(p => p.sex || ''), d: players.map(() => 0),
       turn: Math.floor(rnd() * players.length), draws: 1, triple: players.map(() => false),
       kings: 0, jokers: 0, pair: null, qm: null, rules: [], pop: null, over: false,
       lastBy: { B: null, R: null }, // 黒と赤を最後に引いた人
@@ -75,13 +79,13 @@
     if (s.over || s.pop || !c || c.out) return false;
     c.out = true;
     const R = rule(s, c.r);
-    const p = { i, r: c.r, s: c.s, sel: R.who ? R.who(s, s.turn) : [], pick: R.pick || (R.who && !R.fixed ? 'many' : null), act: R.act || null, amt: s.rate };
+    const p = { i, r: c.r, s: c.s, sel: R.who ? R.who(s, s.turn) : [], pick: R.pick || (R.who && !R.fixed ? 'many' : null), act: R.act || null, amt: s.gui };
     if (s.lastBy) s.lastBy['HDR'.includes(c.s) ? 'R' : 'B'] = s.turn;
     if (R.act === 'pair') s.pair = null; // 前の相棒はここで解消
     if (R.act === 'qm') s.qm = s.turn;
     if (R.act === 'triple') s.triple[s.turn] = true;
-    if (R.act === 'king' && ++s.kings === 4) { p.sel = [s.turn]; p.amt = SHOT; p.hit = true; }
-    if (R.act === 'joker' && ++s.jokers === 2) { p.sel = [s.turn]; p.amt = SHOT * 2; p.hit = true; }
+    if (R.act === 'king' && ++s.kings === 4) { p.sel = [s.turn]; p.amt = s.cup; p.hit = true; }
+    if (R.act === 'joker' && ++s.jokers === 2) { p.sel = [s.turn]; p.amt = s.cup * 2; p.hit = true; }
     if (!s.broken && gap(s, i) >= GAP) { s.broken = true; p.brk = true; }
     s.pop = p;
     return true;
@@ -89,7 +93,7 @@
   // 番の外で、ルール違反やクエスチョンマスターに答えた人が飲む
   function foul(s) {
     if (s.over || s.pop) return false;
-    s.pop = { foul: true, sel: [], pick: 'many', amt: s.rate };
+    s.pop = { foul: true, sel: [], pick: 'many', amt: s.gui };
     return true;
   }
   const drinks = p => !['pair', 'triple', 'rule', 'qm'].includes(p.act) && (!['king', 'joker'].includes(p.act) || !!p.hit);
@@ -123,7 +127,7 @@
     s.pop = null;
     if (p.foul) return true;
     // カードの処理のあとに、輪を切った分を飲む。番はまだ進めない
-    if (p.brk) { s.pop = { cut: true, sel: [s.turn], pick: null, amt: s.rate }; return true; }
+    if (p.brk) { s.pop = { cut: true, sel: [s.turn], pick: null, amt: s.gui }; return true; }
     if (s.kings === 4 && s.jokers === 2) { s.over = true; return true; }
     if (--s.draws <= 0) {
       s.turn = (s.turn + 1) % s.names.length;
@@ -132,5 +136,5 @@
     }
     return true;
   }
-  root.Kings = { RULES, rule, duo, GAP, gap, SHOT, create, left, draw, foul, toggle, drinkers, drinks, ready, done };
+  root.Kings = { RULES, rule, duo, GAP, gap, AVG, amounts, create, left, draw, foul, toggle, drinkers, drinks, ready, done };
 })(typeof window === 'undefined' ? module.exports : window);

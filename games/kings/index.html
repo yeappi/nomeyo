@@ -76,6 +76,7 @@ input[type=text]:focus{border-color:var(--cyan);outline:0;box-shadow:0 0 10px va
 /* 開始画面 */
 .start{padding-bottom:0}
 .start h1{--c:var(--pink);font-size:41px;line-height:1.25;margin:0 0 4px;padding-left:4px;white-space:nowrap}
+.start .rate p{margin:8px 0 0}
 .start p{margin:0 0 4px 4px;font-size:14px;line-height:1.55}
 .row{display:flex;align-items:center;gap:8px;margin:0 2px 2px}
 .row button{min-height:44px;border-radius:12px;font-weight:700;font-size:14px;padding:0 11px;background:var(--panel)}
@@ -105,9 +106,9 @@ input[type=text]:focus{border-color:var(--cyan);outline:0;box-shadow:0 0 10px va
   <h1 class="glow">キングスカップ</h1>
   <p id="need"></p>
   <div id="rows" style="display:grid;gap:10px"></div>
-  <div class="rate tube"><label for="rate">グイ1回<b id="rv" class="glow"></b></label>
+  <div class="rate tube"><label for="rate">レート<b id="rv" class="glow"></b></label>
     <input type="range" id="rate" min="1" max="4" step="1">
-    <div class="ticks" aria-hidden="true"><span>0.25</span><span>0.5</span><span>0.75</span><span>1</span></div></div>
+    <div class="ticks" aria-hidden="true"><span>0.25</span><span>0.5</span><span>0.75</span><span>1</span></div><p id="est"></p></div>
   <dl class="list" id="sl" style="margin:6px 6px 12px"></dl>
   <div class="act"><button class="big tube" id="go"></button></div>
 </main>
@@ -134,7 +135,7 @@ const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e
 const write = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} };
 let pref = { order: [], sex: {}, off: {}, rate: .25, ...read(PREF) };
 let s = read(KEY), popAt = 0;
-if (s && (!s.deck || s.over || !Match.alive(s.sid))) s = null;
+if (s && (!s.deck || s.over || !Match.alive(s.sid) || !s.gui)) s = null;
 
 function save() {
   if (s) Match.report(s.sid, 'キングスカップ', Object.fromEntries(s.ids.map((id, i) => [id, s.d[i]])));
@@ -146,13 +147,18 @@ function seats() { // 並び順 = 席順
   const l = Players.list(), at = p => { const i = pref.order.indexOf(p.id); return i < 0 ? 99 : i; };
   return l.map((p, i) => [p, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
+function drawRate(n) {
+  const a = K.amounts(n, pref.rate);
+  $('rv').textContent = pref.rate;
+  $('est').innerHTML = `1人平均 約${cups(K.AVG * pref.rate)}<br>グイ1回 ${cups(a.gui)}、真ん中の杯 ${cups(a.cup)}`;
+}
 function drawStart() {
   const l = seats(), on = l.filter(p => !pref.off[p.id]);
   $('need').textContent = l.length < 2 ? `あと${2 - l.length}人追加すると始められる。` : (on.length === 2 ? '2人用ルール。山札は30枚。女子と男子は4と6で使う。' : '上から席順。女子と男子は4と6で使う。名前を押すと見学になる。');
   $('rows').innerHTML = l.map((p, i) => `<div class="row" data-id="${p.id}"><button class="up" data-a="up" aria-label="${escHtml(p.name)}を上へ"${i ? '' : ' disabled'}>▲</button>
     <button class="nm tube" data-a="off" aria-pressed="${!pref.off[p.id]}">${escHtml(p.name)}${pref.off[p.id] ? '（見学）' : ''}</button>
     <button class="f tube" data-a="f" aria-pressed="${pref.sex[p.id] === 'f'}">女子</button><button class="m tube" data-a="m" aria-pressed="${pref.sex[p.id] === 'm'}">男子</button></div>`).join('');
-  $('rate').value = pref.rate * 4; $('rv').innerHTML = cups(pref.rate);
+  $('rate').value = pref.rate * 4; drawRate(on.length);
   $('sl').innerHTML = list({ names: on.map(p => p.name), sex: on.map(p => pref.sex[p.id] || '') });
   $('go').textContent = l.length < 2 ? 'プレイヤー追加' : 'はじめる';
   $('go').disabled = l.length >= 2 && on.length < 2;
@@ -166,7 +172,7 @@ $('rows').onclick = e => {
   else pref.sex[id] = pref.sex[id] === a ? '' : a;
   write(PREF, pref); drawStart();
 };
-$('rate').oninput = e => { pref.rate = e.target.value / 4; write(PREF, pref); $('rv').innerHTML = cups(pref.rate); };
+$('rate').oninput = e => { pref.rate = e.target.value / 4; write(PREF, pref); drawRate(seats().filter(p => !pref.off[p.id]).length); };
 $('go').onclick = () => {
   const l = seats();
   if (l.length < 2) { Players.add(); return drawStart(); }
@@ -205,8 +211,8 @@ function drawPop(first) {
   const R = p.foul ? { t: '破った人がグイ' } : p.cut ? { t: '輪が切れた！', d: `隙間を作った${me}がグイ` } : K.rule(s, p.r);
   const dr = K.drinkers(s), drink = K.drinks(p);
   let t = R.t, d = R.d || '', extra = '', label;
-  if (p.act === 'king') { t = p.hit ? '4枚目のK！' : `${s.kings}枚目のK`; d = p.hit ? `${me}がショット` : `セーフ。杯に溜まった。あと${4 - s.kings}枚`; }
-  if (p.act === 'joker') { t = p.hit ? '2枚目のJOKER！' : '1枚目のJOKER'; d = p.hit ? `${me}がショット2杯` : 'セーフ。次に引いた人がショット2杯'; }
+  if (p.act === 'king') { t = p.hit ? '4枚目のK！' : `${s.kings}枚目のK`; d = p.hit ? `${me}が真ん中の杯を飲み干す` : `セーフ。杯に溜まった。あと${4 - s.kings}枚`; }
+  if (p.act === 'joker') { t = p.hit ? '2枚目のJOKER！' : '1枚目のJOKER'; d = p.hit ? `${me}が真ん中の杯の2倍を飲む` : 'セーフ。次に引いた人は、真ん中の杯の2倍'; }
   if (p.act === 'qm') d = `${me}の質問に答えたらグイ。次のQが出たら交代`;
   if (p.act === 'triple') d = `${me}は、次の番で3枚引く`;
   if (p.foul) extra = [...s.rules, ...(s.qm !== null ? [`${s.names[s.qm]}の質問に答えたらグイ`] : [])].map(x => `<p>${escHtml(x)}</p>`).join('');
