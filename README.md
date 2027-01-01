@@ -8,3 +8,4 @@
 - `match/index.html`：マッチ管理（プレイヤー、結果、終了理由、過去のマッチ）
 - `games/masuhai/engine.js`：マスハイのルールとマスの枚数
 - `games/masuhai/index.html`：マスハイの画面
+- `games/kings/`：キングスカップ。`engine.js` がルール、`cards.js` がトランプの絵（ほかのゲームでも使える）

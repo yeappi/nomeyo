@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>キングスカップ</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0b30">
+<link rel="icon" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/neon.css">
+<style>
+body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-gradient(70% 40% at 100% 22%,#2438c080,transparent),linear-gradient(#110d3c,#25104f 60%,#0e0b30);-webkit-user-select:none;user-select:none}
+.app{height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column;gap:8px;overflow-y:auto;
+  padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 14px)}
+.app>*{flex-shrink:0}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
+.top>*{height:44px;display:flex;align-items:center;padding:0 8px;color:inherit;text-decoration:none}
+.cup{height:.9em;width:auto;vertical-align:-.12em;margin:0 .12em;overflow:visible}
+.big{--c:var(--yellow);width:100%;min-height:54px;border-radius:16px;background:color-mix(in srgb,var(--c) 20%,#120a36);font-weight:800;font-size:18px;padding:8px}
+.big:active{background:color-mix(in srgb,var(--c) 50%,#120a36)}
+.big:disabled{background:var(--panel);color:var(--soft);border-color:var(--off);box-shadow:none}
+.sub{--c:#a98bff}
+/* 卓。裏向きのカードを円に並べ、真ん中に杯を置く */
+.turn{text-align:center;min-height:54px}
+.turn strong{--c:var(--yellow);font-size:25px;line-height:1.3}
+.turn span{display:block;font-size:14px}
+.table{position:relative;width:min(100%,calc(100dvh - 350px));min-width:min(100%,290px);aspect-ratio:1;margin:0 auto;cursor:pointer;container-type:inline-size}
+.rc{position:absolute;left:50%;top:50%;width:13cqw;height:18.2cqw;margin:-9.1cqw 0 0 -6.5cqw;transform:rotate(var(--a)) translateY(-40cqw);filter:drop-shadow(0 1px 2px #0009)}
+.rc svg{width:100%;height:100%;display:block}
+.rc.gone{visibility:hidden}
+.mid{position:absolute;inset:27%;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.mid svg{width:66%;overflow:visible;filter:drop-shadow(0 0 7px var(--yellow))}
+.mid .lq{transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+.mid div{display:flex;gap:10px;font-size:14px;font-weight:700;white-space:nowrap;margin-top:6px}
+/* 効いているもの */
+.on{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:13px}
+.on span{padding:4px 10px;border-radius:9px;background:#2a1a6b;line-height:1.4}
+.on b{color:#9ff0ff;margin-right:6px}
+.ppl{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center;font-size:14px}
+.ppl span{white-space:nowrap;color:var(--soft)}
+.ppl .me{color:#fff2a8;font-weight:800}
+.act{margin-top:auto}
+/* 引いたカード */
+.pop{position:fixed;inset:0;z-index:4;overflow-y:auto;background:#0b0728f2;display:flex;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 16px)}
+.in{width:100%;max-width:360px;margin:auto;text-align:center}
+.flip{width:138px;height:193px;margin:0 auto 12px;position:relative;transform-style:preserve-3d;animation:flip .62s cubic-bezier(.3,.7,.3,1) backwards}
+.flip>*{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;filter:drop-shadow(0 0 14px #ff4a9499)}
+.flip .bk{transform:rotateY(180deg)}
+@keyframes flip{0%{transform:translateY(60px) scale(.35) rotateY(180deg)}45%{transform:scale(1.06) rotateY(180deg)}}
+.hit .flip>*{filter:drop-shadow(0 0 24px var(--yellow))}
+.after{animation:after .2s .5s backwards}
+@keyframes after{0%{opacity:0}}
+.in h2{--c:var(--pink);font-size:27px;line-height:1.3;margin:0 0 4px}
+.hit h2{--c:var(--yellow);font-size:32px}
+.in p{margin:0 0 6px;font-size:15px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0 4px}
+.chips button{--c:var(--pink);min-height:46px;padding:4px 14px;border-radius:13px;font-weight:700;font-size:16px;background:#5a1648}
+.chips button small{display:block;font-size:11px;font-weight:600}
+.chips button[aria-pressed=false]{border-color:var(--off);box-shadow:none;background:var(--panel);color:var(--soft)}
+.chips.s button{--c:var(--cyan);font-size:14px;min-height:42px}
+.in .big{margin-top:12px}
+input[type=text]{width:100%;height:50px;border:2px solid var(--off);border-radius:14px;padding:0 14px;font-size:17px;background:var(--night);-webkit-user-select:text;user-select:text;margin-top:8px}
+input[type=text]:focus{border-color:var(--cyan);outline:0;box-shadow:0 0 10px var(--cyan)}
+.sug{--c:var(--yellow);font-size:25px;display:block;margin:6px 0 0}
+/* 結果 */
+.sign{--c:var(--yellow);padding:22px 18px 16px;border-width:4px;border-radius:26px;background:#120a36}
+.sign h2{--c:var(--cyan)}
+.res{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:17px;font-weight:700;padding:5px 2px}
+.res b{--c:var(--pink);font-size:27px;white-space:nowrap}
+/* 開始画面 */
+.start{padding-bottom:0}
+.start h1{--c:var(--pink);font-size:41px;line-height:1.25;margin:0 0 4px;padding-left:4px;white-space:nowrap}
+.start p{margin:0 0 4px 4px;font-size:14px;line-height:1.55}
+.row{display:flex;align-items:center;gap:8px;margin:0 2px 2px}
+.row button{min-height:44px;border-radius:12px;font-weight:700;font-size:14px;padding:0 11px;background:var(--panel)}
+.row .nm{--c:var(--yellow);flex:1;min-width:0;text-align:left;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .f{--c:var(--pink)}.row .m{--c:var(--cyan)}
+.row button[aria-pressed=false]{border-color:var(--off);box-shadow:none;color:var(--soft)}
+.row .up{background:none;color:var(--soft);padding:0 9px;font-size:17px}
+.row .up:disabled{opacity:.2}
+.rate{--c:var(--yellow);background:var(--panel);padding:10px 16px 8px;margin:10px 2px 8px}
+.rate label{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700}
+.rate b{font-size:26px}
+.rate input{width:100%;height:34px;margin:0;accent-color:var(--pink)}
+.ticks{display:flex;justify-content:space-between;font-size:13px}
+.start .act{position:sticky;bottom:0;padding:14px 2px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,#150d42 14px)}
+.list{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0;font-size:15px;line-height:1.5}
+.list dt{font-family:Georgia,serif;font-weight:700;color:#ffd0e2;text-align:right;min-width:1.4em}.list dd{margin:0}
+.list small{color:var(--soft);font-size:13px;display:block;line-height:1.4}
+.sheet{padding:22px 20px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h2{font-size:22px;margin:0 0 10px}
+.sheet .big{margin-top:16px}
+.quit{width:100%;min-height:48px;margin-top:6px;text-decoration:underline;color:var(--soft)}
+</style>
+</head>
+<body>
+<main class="app start" id="start">
+  <div class="top"><a href="../../">ホーム</a></div>
+  <h1 class="glow">キングスカップ</h1>
+  <p id="need"></p>
+  <div id="rows" style="display:grid;gap:10px"></div>
+  <div class="rate tube"><label for="rate">グイ1回<b id="rv" class="glow"></b></label>
+    <input type="range" id="rate" min="1" max="4" step="1">
+    <div class="ticks" aria-hidden="true"><span>0.25</span><span>0.5</span><span>0.75</span><span>1</span></div></div>
+  <dl class="list" id="sl" style="margin:6px 6px 12px"></dl>
+  <div class="act"><button class="big tube" id="go"></button></div>
+</main>
+
+<main class="app" id="play" hidden>
+  <div class="top"><a href="../../">ホーム</a><span id="left"></span><button id="help">ルール</button></div>
+  <div class="turn" id="turn" aria-live="polite"></div>
+  <div class="table" id="table" role="button" tabindex="0" aria-label="カードを引く"></div>
+  <div class="on" id="on"></div>
+  <div class="ppl" id="ppl"></div>
+  <div class="act"><button class="big sub tube" id="foul">ルールを破った人がいる</button></div>
+</main>
+<div id="over"></div>
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+
+<script src="../../shared/match.js"></script>
+<script src="engine.js"></script>
+<script src="cards.js"></script>
+<script>
+const K = Kings, $ = id => document.getElementById(id), KEY = 'nomeyo.kings', PREF = 'nomeyo.kings.pref';
+const GAMES = ['山手線ゲーム', '古今東西', 'せんだみつおゲーム', 'たけのこニョッキ', '指スマ', '牛タンゲーム', 'しりとり', 'あっち向いてホイ', '早口言葉'];
+const IDEAS = ['英語を使ったらグイ', '名前を呼んだらグイ', '敬語を使ったらグイ', '笑ったらグイ', '右手で飲んだらグイ', 'スマホを触ったらグイ'];
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const write = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} };
+let pref = { order: [], sex: {}, off: {}, rate: .25, ...read(PREF) };
+let s = read(KEY), popAt = 0;
+if (s && (!s.deck || s.over || !Match.alive(s.sid))) s = null;
+
+function save() {
+  if (s) Match.report(s.sid, 'キングスカップ', Object.fromEntries(s.ids.map((id, i) => [id, s.d[i]])));
+  write(KEY, s);
+}
+
+/* ---- 開始画面 ---- */
+function seats() { // 並び順 = 席順
+  const l = Players.list(), at = p => { const i = pref.order.indexOf(p.id); return i < 0 ? 99 : i; };
+  return l.map((p, i) => [p, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(x => x[0]);
+}
+function drawStart() {
+  const l = seats(), on = l.filter(p => !pref.off[p.id]);
+  $('need').textContent = l.length < 2 ? `あと${2 - l.length}人追加すると始められる。` : '上から席順。女子と男子は4と6で使う。名前を押すと見学になる。';
+  $('rows').innerHTML = l.map((p, i) => `<div class="row" data-id="${p.id}"><button class="up" data-a="up" aria-label="${escHtml(p.name)}を上へ"${i ? '' : ' disabled'}>▲</button>
+    <button class="nm tube" data-a="off" aria-pressed="${!pref.off[p.id]}">${escHtml(p.name)}${pref.off[p.id] ? '（見学）' : ''}</button>
+    <button class="f tube" data-a="f" aria-pressed="${pref.sex[p.id] === 'f'}">女子</button><button class="m tube" data-a="m" aria-pressed="${pref.sex[p.id] === 'm'}">男子</button></div>`).join('');
+  $('rate').value = pref.rate * 4; $('rv').innerHTML = cups(pref.rate);
+  $('sl').innerHTML = list();
+  $('go').textContent = l.length < 2 ? 'プレイヤー追加' : 'はじめる';
+  $('go').disabled = l.length >= 2 && on.length < 2;
+}
+const list = () => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 'JOKER'].map(r => `<dt>${r === 'JOKER' ? 'JK' : Cards.name(r)}</dt><dd>${K.RULES[r].t}${K.RULES[r].d ? `<small>${K.RULES[r].d}</small>` : ''}</dd>`).join('');
+$('rows').onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const id = b.closest('.row').dataset.id, a = b.dataset.a;
+  if (a === 'up') { const o = seats().map(p => p.id), i = o.indexOf(id); [o[i - 1], o[i]] = [o[i], o[i - 1]]; pref.order = o; }
+  else if (a === 'off') pref.off[id] = !pref.off[id];
+  else pref.sex[id] = pref.sex[id] === a ? '' : a;
+  write(PREF, pref); drawStart();
+};
+$('rate').oninput = e => { pref.rate = e.target.value / 4; write(PREF, pref); $('rv').innerHTML = cups(pref.rate); };
+$('go').onclick = () => {
+  const l = seats();
+  if (l.length < 2) { Players.add(); return drawStart(); }
+  begin(l.filter(p => !pref.off[p.id]).map(p => ({ ...p, sex: pref.sex[p.id] })), pref.rate);
+};
+function begin(ps, rate) { s = K.create(ps, rate); s.ids = ps.map(p => p.id); s.sid = Match.session(); save(); draw(); }
+function quit() { s = null; save(); draw(); }
+
+/* ---- 卓 ---- */
+function goblet(k) { // Kが出るたびに4分の1ずつ溜まる
+  return `<svg viewBox="0 0 100 112" aria-hidden="true"><defs><clipPath id="cc"><path d="M18 8H82Q82 58 50 62 18 58 18 8z"/></clipPath></defs>
+    <g clip-path="url(#cc)"><g class="lq" style="transform:translateY(${62 - k * 12.5}px)"><path d="M0 4Q12-2 25 4T50 4 75 4 100 4V80H0z" fill="#ff8a3c"/></g></g>
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round"><g stroke="#ffe04d" stroke-width="8" opacity=".25"><path d="M18 8H82Q82 58 50 62 18 58 18 8zM50 62V94M28 102Q50 88 72 102z"/></g><g stroke="#fff3b0" stroke-width="3.6"><path d="M18 8H82Q82 58 50 62 18 58 18 8zM50 62V94M28 102Q50 88 72 102z"/></g></g></svg>`;
+}
+function draw() {
+  $('start').hidden = !!s; $('play').hidden = !s; $('over').innerHTML = '';
+  if (!s) return drawStart();
+  const me = escHtml(s.names[s.turn]), n = s.deck.length;
+  $('left').textContent = `残り${K.left(s)}枚`;
+  $('turn').innerHTML = `<strong class="glow">${me}の番</strong><span>${s.draws > 1 ? `10の効果。あと${s.draws}枚引く` : 'カードを1枚引く'}</span>`;
+  $('table').innerHTML = s.deck.map((c, i) => `<div class="rc${c.out ? ' gone' : ''}" style="--a:${i * 360 / n}deg">${c.out ? '' : Cards.back()}</div>`).join('') +
+    `<div class="mid">${goblet(s.kings)}<div><span>K ${s.kings}/4</span><span>JOKER ${s.jokers}/2</span></div></div>`;
+  const on = [];
+  if (s.pair) on.push(['相棒', s.pair.map(i => s.names[i]).join(' と ')]);
+  if (s.qm !== null) on.push(['クエスチョンマスター', s.names[s.qm]]);
+  s.rules.forEach(r => on.push(['ルール', r]));
+  $('on').innerHTML = on.map(([a, b]) => `<span><b>${a}</b>${escHtml(b)}</span>`).join('');
+  $('ppl').innerHTML = s.names.map((x, i) => `<span class="${i === s.turn ? 'me' : ''}">${escHtml(x)} ${cups(s.d[i])}</span>`).join('');
+  $('foul').hidden = !(s.rules.length || s.qm !== null);
+  if (s.pop) drawPop(true); else if (s.over) drawEnd();
+}
+
+/* ---- 引いたカード ---- */
+function drawPop(first) {
+  const p = s.pop, R = p.foul ? { t: '破った人がグイ', d: '' } : K.RULES[p.r], me = escHtml(s.names[s.turn]);
+  const dr = K.drinkers(s), drink = K.drinks(p);
+  let t = R.t, d = R.d || '', extra = '', label;
+  if (p.act === 'king') { t = p.hit ? '4枚目のK！' : `${s.kings}枚目のK`; d = p.hit ? `${me}がショット` : `セーフ。杯に溜まった。あと${4 - s.kings}枚`; }
+  if (p.act === 'joker') { t = p.hit ? '2枚目のJOKER！' : '1枚目のJOKER'; d = p.hit ? `${me}がショット2杯` : 'セーフ。次に引いた人がショット2杯'; }
+  if (p.act === 'qm') d = `${me}の質問に答えたらグイ。次のQが出たら交代`;
+  if (p.act === 'triple') d = `${me}は、次の番で3枚引く`;
+  if (p.foul) extra = [...s.rules, ...(s.qm !== null ? [`${s.names[s.qm]}の質問に答えたらグイ`] : [])].map(x => `<p>${escHtml(x)}</p>`).join('');
+  if (p.r === 9) extra = `${p.game ? `<strong class="sug glow">${p.game}</strong>` : ''}<button class="big sub tube" data-a="game">${p.game ? '別のゲーム' : '決まらない時はおまかせ'}</button>`;
+  if (p.act === 'rule') extra = `<input type="text" id="rt" maxlength="24" placeholder="例：英語を使ったらグイ" aria-label="作るルール" autocomplete="off" value="${escHtml(p.text || '')}">
+    <div class="chips s">${IDEAS.filter(x => !s.rules.includes(x)).slice(0, 6).map(x => `<button class="tube" data-t="${x}" aria-pressed="false">${x}</button>`).join('')}</div>`;
+  const chips = p.pick || dr.length ? `<div class="chips">${s.names.map((x, i) => {
+    if (p.act === 'pair' && i === s.turn) return '';
+    const lit = p.act === 'pair' ? p.sel.includes(i) : dr.includes(i), tied = lit && !p.sel.includes(i);
+    if (!p.pick && !lit) return ''; // 選び直せない時は、飲む人だけ出す
+    return `<button class="tube" data-i="${i}" aria-pressed="${lit}">${escHtml(x)}${tied ? '<small>連帯責任</small>' : ''}</button>`;
+  }).join('')}</div>` : '';
+  if (drink) label = dr.length ? `${dr.length > 1 ? dr.length + '人が' : ''}${cups(p.amt)}${dr.length > 1 ? 'ずつ' : ''}飲んだ` : p.foul ? 'やめる' : '飲む人を選ぶ';
+  else label = p.act === 'pair' ? (p.sel.length ? '相棒にする' : '相棒を選ぶ') : p.act === 'rule' ? 'このルールにする' : '次へ';
+  const html = `${p.foul ? '' : `<div class="flip"><div class="bk">${Cards.back()}</div><div>${Cards.face(p)}</div></div>`}
+    <div class="${p.foul ? '' : 'after'}"><h2 class="glow">${t}</h2>${d ? `<p>${d}</p>` : ''}${extra}${chips}<button class="big tube" data-a="done"${K.ready(s) ? '' : ' disabled'}>${label}</button></div>`;
+  $('over').innerHTML = `<div class="pop${p.hit ? ' hit' : ''}" role="dialog" aria-label="${t}"><div class="in">${html}</div></div>`;
+  if (!first) $('over').querySelectorAll('.flip,.after').forEach(x => x.style.animation = 'none');
+}
+function drawEnd() {
+  const r = s.names.map((x, i) => [x, s.d[i]]).sort((a, b) => b[1] - a[1]);
+  $('over').innerHTML = `<div class="pop" role="dialog"><div class="in"><div class="sign tube"><h2 class="glow">${s.kings === 4 && s.jokers === 2 ? 'KもJOKERも出切った' : 'ここまで'}</h2>
+    ${r.map(([x, d]) => `<div class="res"><span>${escHtml(x)}</span><b class="glow">${cups(d)}</b></div>`).join('')}</div>
+    <button class="big tube" data-a="again">もう1回</button><button class="big sub tube" data-a="quit">終わる</button></div></div>`;
+}
+function pull(e) { // 押した所に一番近い、残っているカードを引く
+  if (!s || s.pop || s.over) return;
+  const b = $('table').getBoundingClientRect(), n = s.deck.length;
+  const a = e.clientX === undefined || !e.detail ? Math.random() * n : ((Math.atan2(e.clientX - b.left - b.width / 2, b.top + b.height / 2 - e.clientY) / (2 * Math.PI) + 1) % 1) * n;
+  let best = -1, bd = 1e9;
+  s.deck.forEach((c, i) => { const x = Math.abs(i - a), d = Math.min(x, n - x); if (!c.out && d < bd) { bd = d; best = i; } });
+  if (!K.draw(s, best)) return;
+  popAt = Date.now();
+  if (navigator.vibrate) navigator.vibrate(s.pop.hit ? [80, 50, 160] : 15);
+  save(); draw();
+}
+$('table').onclick = pull;
+$('table').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pull({}); } };
+$('foul').onclick = () => { if (K.foul(s)) { popAt = 0; save(); draw(); } };
+$('over').oninput = e => { if (e.target.id === 'rt') s.pop.text = e.target.value; };
+$('over').onclick = e => {
+  const b = e.target.closest('button'); if (!b || !s) return;
+  const a = b.dataset.a;
+  if (a === 'again') return begin(s.names.map((name, i) => ({ name, id: s.ids[i], sex: s.sex[i] })), s.rate);
+  if (a === 'quit') return quit();
+  if (!s.pop || Date.now() - popAt < 650) return; // めくる途中の連打で進まないように
+  if (b.dataset.i !== undefined) K.toggle(s, +b.dataset.i);
+  if (b.dataset.t) s.pop.text = b.dataset.t;
+  if (a === 'game') { const o = GAMES.filter(g => g !== s.pop.game); s.pop.game = o[Math.floor(Math.random() * o.length)]; }
+  if (a === 'done') { if (K.done(s, s.pop.text)) { save(); return draw(); } return; }
+  save(); drawPop(false);
+};
+$('help').onclick = () => {
+  $('sheet').innerHTML = `<h2 class="glow">ルール</h2><dl class="list">${list()}</dl>
+    <p style="font-size:14px;line-height:1.6">Kの4枚目とJOKERの2枚目が両方出たら終わり。</p>
+    <button class="big tube" data-c="x">閉じる</button><button class="quit" data-c="end">ここで終わりにする</button>`;
+  $('dlg').showModal(); $('dlg').scrollTop = 0;
+};
+$('dlg').onclick = e => {
+  const c = e.target.dataset.c;
+  if (c || e.target === $('dlg')) $('dlg').close();
+  if (c === 'end') { s.over = true; save(); draw(); }
+};
+draw();
+</script>
+</body>
+</html>
