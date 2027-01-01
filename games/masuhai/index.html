@@ -102,7 +102,7 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
   <ol>
     <li>番が来たら、最低3マス掘る</li>
     <li>そのあとは、溜まり分を飲んで降りるか、まだ掘るか選ぶ</li>
-    <li>解放を掘ったら、溜まり分の2倍を飲んで交代</li>
+    <li>解放を掘ったら、溜まり分の3倍を飲んで交代</li>
     <li>64マス掘り切って、飲んだ量が少ない方の勝ち</li>
   </ol>
   <div class="rate tube"><label for="rate">溜まり分1につき<b id="rv" class="glow"></b></label>
@@ -134,7 +134,7 @@ const sg = n => n > 0 ? '＋' + n : n < 0 ? '−' + -n : '0';
 // 単位の「杯」の代わりに出すショットグラス
 const GLASS = '<svg class="cup" viewBox="0 0 30 34" role="img" aria-label="杯"><path d="M5.2 13h19.6l-2.3 16.5h-15z" fill="#ff8a3c"/><path d="M3 2.5h24l-4 29H7z" fill="none" stroke="#ffe04d" stroke-width="6" opacity=".28" stroke-linejoin="round"/><path d="M3 2.5h24l-4 29H7z" fill="none" stroke="#fff3b0" stroke-width="2.6" stroke-linejoin="round"/></svg>';
 // レート：溜まり分1につき何杯飲むか
-const RATE_KEY = 'nomeyo.masuhai.rate', AVG = 32, PEAK = 18; // AVG/PEAKは自動対戦で出した目安（レート1の時）
+const RATE_KEY = 'nomeyo.masuhai.rate', AVG = 40, PEAK = 26; // AVG/PEAKは自動対戦で出した目安（レート1の時）
 let rate = 0.25;
 try { const v = +localStorage.getItem(RATE_KEY); if ([0.25, 0.5, 0.75, 1].includes(v)) rate = v; } catch (e) {}
 // 「3杯」（溜まり分3）を、レートを掛けた「0.75＋グラスの絵」にする
@@ -264,7 +264,7 @@ $('help').onclick = () => {
     <li>飲む量は、溜まり分1につき${cup('1杯')}</li>
     <li>解放と効果マスは数字に出ない。解放がいくつあるかも分からない</li>
     <li>解放は溜まり分が0でも${cup('1杯')}飲む</li>
-    <li>最後の1マスは、元の効果のあとに解放が起きる。掘った人は2倍、もう1人は溜まり分をそのまま飲む</li></ul>
+    <li>最後の1マスは、元の効果のあとに解放が起きる。掘った人は3倍、もう1人は溜まり分をそのまま飲む</li></ul>
     <h2 class="glow" style="margin-top:22px">効果マス</h2><p>毎回この中から5種だけ入る。色つきは今回もう出たもの。</p>
     ${gs.map(g => `<h3>${g}</h3><dl>${Object.entries(M.FX).filter(([, f]) => f.g === g).map(([k, f]) => `<div class="${hit.has(k) ? 'hit' : ''}"><dt>${f.n}</dt><dd>${cup(f.d)}</dd></div>`).join('')}</dl>`).join('')}
     <button class="big tube" data-c="close">閉じる</button><button class="quit" data-c="quit">この対戦をやめる</button>`;

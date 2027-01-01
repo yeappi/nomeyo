@@ -1,6 +1,6 @@
 /* マスハイのルール部分。画面には触らない（バランス調整はここだけ直せばいい） */
 (function (root) {
-  const SIZE = 8, MIN_DIG = 3;
+  const SIZE = 8, MIN_DIG = 3, RELEASE = 3; // RELEASE: 解放で飲む倍率
 
   // 効果マス。系統ごとに1種 + 残りから1種 = 5種を2マスずつ入れる
   const FX = {
@@ -17,7 +17,7 @@
     pick:    { g: '掘り', n: '指名', d: '次に掘るマスは相手が決める' },
     show:    { g: '掘り', n: 'ご開帳', d: '好きな1マスを全員に公開。効果はまだ出ない' },
     link:    { g: '勝負', n: '道連れ', d: '次の解放で、もう1人も自分の溜まり分を飲む' },
-    bottle:  { g: '勝負', n: 'ボトルキープ', d: '次に自分が解放を踏んでも2倍にならない' },
+    bottle:  { g: '勝負', n: 'ボトルキープ', d: '次に自分が解放を踏んでも3倍にならない' },
     janken:  { g: '勝負', n: 'じゃんけん', d: '負けた方が2人分を全部背負う' },
     cheers:  { g: '勝負', n: '乾杯', d: '全員1杯飲む。溜まり分はそのまま' },
   };
@@ -101,7 +101,7 @@
 
   function release(s, final) {
     const me = s.p[s.turn], oi = 1 - s.turn, op = s.p[oi];
-    const drinks = [{ p: s.turn, n: Math.max(1, me.b ? me.s : me.s * 2) }];
+    const drinks = [{ p: s.turn, n: Math.max(1, me.b ? me.s : me.s * RELEASE) }];
     me.s = 0; me.b = false;
     if (final || s.link) { drinks.push({ p: oi, n: op.s }); op.s = 0; s.link = false; }
     notice(s, final ? '最後の1マス' : '解放', drinks, final ? { over: true } : { next: true });
