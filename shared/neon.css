@@ -3,7 +3,7 @@
   color-scheme:only dark;
   --night:#0e0b30;--violet:#2c1463;--panel:#15103f;--off:#4a3f86;
   --pink:#ff4a94;--yellow:#ffe04d;--cyan:#3fdcff;--green:#4dffa6;--orange:#ff8a3c;
-  --p0:var(--pink);--p1:var(--cyan);--all:#ffffff; /* プレイヤーの色。全員に同じだけ効く時は白 */
+  --p0:var(--pink);--p1:var(--cyan);--p2:var(--yellow);--p3:var(--green);--all:#ffffff; /* プレイヤーの色。全員に同じだけ効く時は白 */
   --text:#fdf3ff;--soft:#c9bdf0;
   --neon:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
