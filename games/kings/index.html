@@ -148,16 +148,16 @@ function seats() { // 並び順 = 席順
 }
 function drawStart() {
   const l = seats(), on = l.filter(p => !pref.off[p.id]);
-  $('need').textContent = l.length < 2 ? `あと${2 - l.length}人追加すると始められる。` : '上から席順。女子と男子は4と6で使う。名前を押すと見学になる。';
+  $('need').textContent = l.length < 2 ? `あと${2 - l.length}人追加すると始められる。` : (on.length === 2 ? '2人用ルール。山札は30枚。女子と男子は4と6で使う。' : '上から席順。女子と男子は4と6で使う。名前を押すと見学になる。');
   $('rows').innerHTML = l.map((p, i) => `<div class="row" data-id="${p.id}"><button class="up" data-a="up" aria-label="${escHtml(p.name)}を上へ"${i ? '' : ' disabled'}>▲</button>
     <button class="nm tube" data-a="off" aria-pressed="${!pref.off[p.id]}">${escHtml(p.name)}${pref.off[p.id] ? '（見学）' : ''}</button>
     <button class="f tube" data-a="f" aria-pressed="${pref.sex[p.id] === 'f'}">女子</button><button class="m tube" data-a="m" aria-pressed="${pref.sex[p.id] === 'm'}">男子</button></div>`).join('');
   $('rate').value = pref.rate * 4; $('rv').innerHTML = cups(pref.rate);
-  $('sl').innerHTML = list();
+  $('sl').innerHTML = list({ names: on.map(p => p.name), sex: on.map(p => pref.sex[p.id] || '') });
   $('go').textContent = l.length < 2 ? 'プレイヤー追加' : 'はじめる';
   $('go').disabled = l.length >= 2 && on.length < 2;
 }
-const list = () => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 'JOKER'].map(r => `<dt>${r === 'JOKER' ? 'JK' : Cards.name(r)}</dt><dd>${K.RULES[r].t}${K.RULES[r].d ? `<small>${K.RULES[r].d}</small>` : ''}</dd>`).join('');
+const list = ctx => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 'JOKER'].map(r => `<dt>${r === 'JOKER' ? 'JK' : Cards.name(r)}</dt><dd>${K.rule(ctx, r).t}${K.rule(ctx, r).d ? `<small>${K.rule(ctx, r).d}</small>` : ''}</dd>`).join('');
 $('rows').onclick = e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const id = b.closest('.row').dataset.id, a = b.dataset.a;
@@ -190,7 +190,7 @@ function draw() {
   $('table').innerHTML = s.deck.map((c, i) => `<div class="rc${c.out ? ' gone' : ''}" style="--a:${i * 360 / n}deg">${c.out ? '' : Cards.back()}</div>`).join('') +
     `<div class="mid">${goblet(s.kings)}<div><span>K ${s.kings}/4</span><span>JOKER ${s.jokers}/2</span></div></div>`;
   const on = [];
-  if (s.pair) on.push(['相棒', s.pair.map(i => s.names[i]).join(' と ')]);
+  if (s.pair) on.push(K.duo(s) ? ['道連れ', '次の1回は2人とも飲む'] : ['相棒', s.pair.map(i => s.names[i]).join(' と ')]);
   if (s.qm !== null) on.push(['クエスチョンマスター', s.names[s.qm]]);
   s.rules.forEach(r => on.push(['ルール', r]));
   $('on').innerHTML = on.map(([a, b]) => `<span><b>${a}</b>${escHtml(b)}</span>`).join('');
@@ -202,7 +202,7 @@ function draw() {
 /* ---- 引いたカード ---- */
 function drawPop(first) {
   const p = s.pop, me = escHtml(s.names[s.turn]);
-  const R = p.foul ? { t: '破った人がグイ' } : p.cut ? { t: '輪が切れた！', d: `隙間を作った${me}がグイ` } : K.RULES[p.r];
+  const R = p.foul ? { t: '破った人がグイ' } : p.cut ? { t: '輪が切れた！', d: `隙間を作った${me}がグイ` } : K.rule(s, p.r);
   const dr = K.drinkers(s), drink = K.drinks(p);
   let t = R.t, d = R.d || '', extra = '', label;
   if (p.act === 'king') { t = p.hit ? '4枚目のK！' : `${s.kings}枚目のK`; d = p.hit ? `${me}がショット` : `セーフ。杯に溜まった。あと${4 - s.kings}枚`; }
@@ -214,13 +214,13 @@ function drawPop(first) {
   if (p.act === 'rule') extra = `<input type="text" id="rt" maxlength="24" placeholder="例：英語を使ったらグイ" aria-label="作るルール" autocomplete="off" value="${escHtml(p.text || '')}">
     <div class="chips s">${IDEAS.filter(x => !s.rules.includes(x)).slice(0, 6).map(x => `<button class="tube" data-t="${x}" aria-pressed="false">${x}</button>`).join('')}</div>`;
   const chips = p.pick || dr.length ? `<div class="chips">${s.names.map((x, i) => {
-    if (p.act === 'pair' && i === s.turn) return '';
+    if (p.act === 'pair' && (K.duo(s) || i === s.turn)) return '';
     const lit = p.act === 'pair' ? p.sel.includes(i) : dr.includes(i), tied = lit && !p.sel.includes(i);
     if (!p.pick && !lit) return ''; // 選び直せない時は、飲む人だけ出す
-    return `<button class="tube" data-i="${i}" aria-pressed="${lit}">${escHtml(x)}${tied ? '<small>連帯責任</small>' : ''}</button>`;
+    return `<button class="tube" data-i="${i}" aria-pressed="${lit}">${escHtml(x)}${tied ? `<small>${K.duo(s) ? '道連れ' : '連帯責任'}</small>` : ''}</button>`;
   }).join('')}</div>` : '';
   if (drink) label = dr.length ? `${dr.length > 1 ? dr.length + '人が' : ''}${cups(p.amt)}${dr.length > 1 ? 'ずつ' : ''}飲んだ` : p.foul ? 'やめる' : '飲む人を選ぶ';
-  else label = p.act === 'pair' ? (p.sel.length ? '相棒にする' : '相棒を選ぶ') : p.act === 'rule' ? 'このルールにする' : '次へ';
+  else label = p.act === 'pair' && !K.duo(s) ? (p.sel.length ? '相棒にする' : '相棒を選ぶ') : p.act === 'rule' ? 'このルールにする' : '次へ';
   const plain = p.foul || p.cut;
   const html = `${plain ? '' : `<div class="flip"><div class="bk">${Cards.back()}</div><div>${Cards.face(p)}</div></div>`}
     <div class="${plain ? '' : 'after'}"><h2 class="glow">${t}</h2>${d ? `<p>${d}</p>` : ''}${extra}${chips}<button class="big tube" data-a="done"${K.ready(s) ? '' : ' disabled'}>${label}</button></div>`;
@@ -276,7 +276,7 @@ $('over').onclick = e => {
   save(); drawPop(false);
 };
 $('help').onclick = () => {
-  $('sheet').innerHTML = `<h2 class="glow">ルール</h2><dl class="list">${list()}</dl>
+  $('sheet').innerHTML = `<h2 class="glow">ルール</h2><dl class="list">${list(s)}</dl>
     <p style="font-size:14px;line-height:1.6">Kの4枚目とJOKERの2枚目が両方出たら終わり。<br>カードの輪に${K.GAP}枚分の隙間を最初に作った人は、カードの指示のほかにグイ。</p>
     <button class="big tube" data-c="x">閉じる</button><button class="quit" data-c="end">ここで終わりにする</button>`;
   $('dlg').showModal(); $('dlg').scrollTop = 0;

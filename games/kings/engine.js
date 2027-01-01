@@ -23,20 +23,40 @@
     9: { t: '好きなゲーム', d: '引いた人がゲームを決める。負けた人がグイ', pick: 'many' },
     10: { t: '次のターンは3枚引く', d: '引いた人の、次の番から', act: 'triple' },
     11: { t: '好きなルールを作る', d: '破った人はグイ。ゲームが終わるまで続く', act: 'rule' },
-    12: { t: 'クエスチョンマスター', d: '引いた人の質問に答えたらグイ。次の12が出たら交代', act: 'qm' },
+    12: { t: 'クエスチョンマスター', d: '引いた人の質問に答えたらグイ。次のQが出たら交代', act: 'qm' },
     13: { t: '4枚目を引いた人がショット', act: 'king' },
     JOKER: { t: '2枚目を引いた人がショット2杯', act: 'joker' },
   };
 
+  /* 2人用。相手が1人しかいないと意味が重なるカードを差し替える */
+  const duo = s => s.names.length === 2;
+  const mixed = s => s.sex.includes('f') && s.sex.includes('m');
+  const both = () => [0, 1];
+  const last = c => (s, t) => { const i = s.lastBy && s.lastBy[c]; return [i === undefined || i === null ? t : i]; };
+  const DUO = {
+    1: { t: '相手がグイ', who: others },
+    2: { t: 'じゃんけん！', d: '負けた方がグイ', pick: 'one' },
+    5: { t: '2人で乾杯', d: '両方グイ', who: both },
+    8: { t: '次は道連れ', d: '次にどちらかが飲む時、もう片方も飲む。1回だけ', who: others, act: 'pair', fixed: true },
+  };
+  const SAME = { // 2人が男女の組み合わせでない時
+    4: { t: '最後に黒を引いた人がグイ', d: 'この札の前に、黒を引いた人。いなければ引いた人', who: last('B') },
+    6: { t: '最後に赤を引いた人がグイ', d: 'この札の前に、赤を引いた人。いなければ引いた人', who: last('R') },
+  };
+  // 今の人数での指示。s は {names, sex} があればいい
+  const rule = (s, r) => duo(s) && (DUO[r] || (!mixed(s) && SAME[r])) || RULES[r];
+
   function create(players, rate, rnd = Math.random) {
     const deck = [];
-    for (const s of SUITS) for (let r = 1; r <= 13; r++) deck.push({ r, s });
+    // 2人の時は30枚。KとJOKERは全部残し、ほかは黒と赤を1枚ずつにする
+    for (const s of SUITS) for (let r = 1; r <= 13; r++) if (players.length > 2 || r === 13 || 'SH'.includes(s)) deck.push({ r, s });
     deck.push({ r: 'JOKER', s: 'R' }, { r: 'JOKER', s: 'B' });
     for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
     return {
       deck, rate, names: players.map(p => p.name), sex: players.map(p => p.sex || ''), d: players.map(() => 0),
       turn: Math.floor(rnd() * players.length), draws: 1, triple: players.map(() => false),
       kings: 0, jokers: 0, pair: null, qm: null, rules: [], pop: null, over: false,
+      lastBy: { B: null, R: null }, // 黒と赤を最後に引いた人
       broken: false, // 輪が切れたか。切れるのは1ゲームに1回だけ
     };
   }
@@ -54,8 +74,9 @@
     const c = s.deck[i];
     if (s.over || s.pop || !c || c.out) return false;
     c.out = true;
-    const R = RULES[c.r];
-    const p = { i, r: c.r, s: c.s, sel: R.who ? R.who(s, s.turn) : [], pick: R.pick || (R.who ? 'many' : null), act: R.act || null, amt: s.rate };
+    const R = rule(s, c.r);
+    const p = { i, r: c.r, s: c.s, sel: R.who ? R.who(s, s.turn) : [], pick: R.pick || (R.who && !R.fixed ? 'many' : null), act: R.act || null, amt: s.rate };
+    if (s.lastBy) s.lastBy['HDR'.includes(c.s) ? 'R' : 'B'] = s.turn;
     if (R.act === 'pair') s.pair = null; // 前の相棒はここで解消
     if (R.act === 'qm') s.qm = s.turn;
     if (R.act === 'triple') s.triple[s.turn] = true;
@@ -94,7 +115,9 @@
   function done(s, text) {
     const p = s.pop;
     if (!ready(s)) return false;
-    for (const i of drinkers(s)) s.d[i] += p.amt;
+    const who = drinkers(s);
+    for (const i of who) s.d[i] += p.amt;
+    if (duo(s) && who.length > p.sel.length) s.pair = null; // 2人用の道連れは1回で終わり
     if (p.act === 'pair') s.pair = [s.turn, p.sel[0]];
     if (p.act === 'rule' && String(text || '').trim()) s.rules.push(String(text).trim().slice(0, 24));
     s.pop = null;
@@ -109,5 +132,5 @@
     }
     return true;
   }
-  root.Kings = { RULES, GAP, gap, SHOT, create, left, draw, foul, toggle, drinkers, drinks, ready, done };
+  root.Kings = { RULES, rule, duo, GAP, gap, SHOT, create, left, draw, foul, toggle, drinkers, drinks, ready, done };
 })(typeof window === 'undefined' ? module.exports : window);
