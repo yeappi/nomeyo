@@ -166,7 +166,7 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
 </main>
 
 <main class="app" id="play" hidden>
-  <div class="top"><a href="../../">ホーム</a><span id="left"></span><button id="help">ルール</button></div>
+  <div class="top"><a href="../../">ホーム</a><span id="left"></span><div class="topr"><button id="reset">リセット</button><button id="help">ルール</button></div></div>
   <div class="pls" id="pls"></div>
   <div class="msg" id="msg" aria-live="polite"></div>
   <div class="board" id="board"></div>
@@ -232,6 +232,7 @@ function begin(ps) {
   s = M.create(ps.map(p => p.name)); s.rate = rate; shownS = ps.map(() => 0);
   s.ids = ps.map(p => p.id); s.sid = Match.session();
   save(); draw(); }
+function redo() { rate = s.rate || 0.25; begin(s.names.map((name, i) => ({ name, id: s.ids ? s.ids[i] : name }))); }
 function quit() { s = null; save(); draw(); }
 
 /* ---- 対戦画面 ---- */
@@ -403,10 +404,11 @@ $('over').onclick = e => {
     return;
   }
   const o = e.target.dataset.o; if (!o) return;
-  if (o === 'again') { rate = s.rate || 0.25; return begin(s.names.map((name, i) => ({ name, id: s.ids ? s.ids[i] : name }))); }
+  if (o === 'again') return redo();
   if (o === 'quit') return quit();
   M.confirm(s); save(); draw();
 };
+$('reset').onclick = () => askReset({ sid: s.sid, redo, quit });
 $('help').onclick = () => {
   const hit = new Set(s.tiles.filter(t => t.open || t.shown).map(t => t.k));
   const gs = [...new Set(Object.values(M.FX).map(f => f.g))];

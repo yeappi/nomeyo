@@ -8,3 +8,22 @@ const GAMES = [
 const starHtml = n => `<span class="stars" role="img" aria-label="飲む量 5段階で${n}">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
 // 開始画面の見出しの下に置く
 const gameInfo = name => `<p class="info">飲む量 ${starHtml(GAMES.find(x => x.name === name).stars)}</p>`;
+
+/* ゲーム中の「リセット」。右上のボタンから呼ぶ
+   sid : 今のゲーム、redo : 同じ人で最初から、quit : 開始画面へ戻る */
+function askReset({ sid, redo, quit }) {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<div class="sheet"><h2 class="glow">リセット</h2>
+    <button class="big tube" data-r="keep">最初から<small>飲んだ分は記録に残す</small></button>
+    <button class="big tube" data-r="drop" style="--c:var(--pink)">無かったことにして最初から<small>このゲームで飲んだ分も消す</small></button>
+    <button class="big tube" data-r="quit" style="--c:#a98bff">人を選び直す<small>飲んだ分は記録に残す</small></button></div>`;
+  d.onclick = e => {
+    const r = e.target.closest('[data-r]')?.dataset.r;
+    if (!r && e.target !== d) return;
+    d.close();
+    if (r === 'drop') Match.drop(sid);
+    if (r === 'quit') quit(); else if (r) redo();
+  };
+  d.onclose = () => d.remove();
+  document.body.append(d); d.showModal();
+}

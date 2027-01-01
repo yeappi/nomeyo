@@ -115,7 +115,7 @@ input[type=text]:focus{border-color:var(--cyan);outline:0;box-shadow:0 0 10px va
 </main>
 
 <main class="app" id="play" hidden>
-  <div class="top"><a href="../../">ホーム</a><span id="left"></span><button id="help">ルール</button></div>
+  <div class="top"><a href="../../">ホーム</a><span id="left"></span><div class="topr"><button id="reset">リセット</button><button id="help">ルール</button></div></div>
   <div class="turn" id="turn" aria-live="polite"></div>
   <div class="table" id="table" role="button" tabindex="0" aria-label="カードを引く"></div>
   <div class="on" id="on"></div>
@@ -181,6 +181,7 @@ $('go').onclick = () => {
   begin(l.filter(p => !pref.off[p.id]).map(p => ({ ...p, sex: pref.sex[p.id] })), pref.rate);
 };
 function begin(ps, rate) { s = K.create(ps, rate); s.ids = ps.map(p => p.id); s.sid = Match.session(); save(); draw(); }
+function redo() { begin(s.names.map((name, i) => ({ name, id: s.ids[i], sex: s.sex[i] })), s.rate); }
 function quit() { s = null; save(); draw(); }
 
 /* ---- 卓 ---- */
@@ -274,7 +275,7 @@ $('over').oninput = e => { if (e.target.id === 'rt') s.pop.text = e.target.value
 $('over').onclick = e => {
   const b = e.target.closest('button'); if (!b || !s) return;
   const a = b.dataset.a;
-  if (a === 'again') return begin(s.names.map((name, i) => ({ name, id: s.ids[i], sex: s.sex[i] })), s.rate);
+  if (a === 'again') return redo();
   if (a === 'quit') return quit();
   if (!s.pop || Date.now() - popAt < 650) return; // めくる途中の連打で進まないように
   if (b.dataset.i !== undefined) K.toggle(s, +b.dataset.i);
@@ -283,6 +284,7 @@ $('over').onclick = e => {
   if (a === 'done') { if (K.done(s, s.pop.text)) { if (s.pop) popAt = Date.now() - 300; save(); return draw(); } return; }
   save(); drawPop(false);
 };
+$('reset').onclick = () => askReset({ sid: s.sid, redo, quit });
 $('help').onclick = () => {
   $('sheet').innerHTML = `<h2 class="glow">ルール</h2><dl class="list">${list(s)}</dl>
     <p style="font-size:14px;line-height:1.6">Kの4枚目とJOKERの2枚目が両方出たら終わり。<br>カードの輪に${K.GAP}枚分の隙間を最初に作った人は、カードの指示のほかにグイ。</p>

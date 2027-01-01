@@ -61,9 +61,14 @@ const { Match, Players } = (() => {
     report: (sid, game, c) => edit(m => {
       if (String(sid).split(':')[0] !== m.id) return; // 終わったマッチの分は足さない
       let g = m.games.find(x => x.sid === sid);
+      if (!g && !Object.values(c).some(n => n > 0)) return; // 誰も飲んでいないゲームは残さない
       if (!g) { g = { sid, game, at: Date.now() }; m.games.push(g); m.start = m.start || g.at; }
       g.cups = c;
     }),
+    // そのゲームの記録を無かったことにする
+    drop: sid => edit(m => { m.games = m.games.filter(g => g.sid !== sid); if (!m.games.length) m.start = null; }),
+    // 今のマッチを、履歴に残さず0杯からやり直す
+    reset: () => edit((m, d) => { d.cur = fresh(m.players.filter(p => !p.out).map(p => ({ id: p.id, name: p.name }))); }),
     end: reason => edit((m, d) => {
       const done = { ...m, end: Date.now(), reason: String(reason || '').trim().slice(0, 40) };
       d.hist = [done, ...d.hist].slice(0, HIST);

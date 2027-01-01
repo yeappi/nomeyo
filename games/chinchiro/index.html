@@ -96,7 +96,7 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
 </main>
 
 <main class="app" id="play" hidden>
-  <div class="top"><a href="../../">ホーム</a><span id="rd"></span><button id="help">ルール</button></div>
+  <div class="top"><a href="../../">ホーム</a><span id="rd"></span><div class="topr"><button id="reset">リセット</button><button id="help">ルール</button></div></div>
   <div class="say" id="say" aria-live="polite"></div>
   <div class="bowl" id="bowl"></div>
   <div class="tb" id="tb"></div>
@@ -139,6 +139,7 @@ $('go').onclick = () => {
   begin(l.filter(p => !pref.off[p.id]), pref.rate);
 };
 function begin(ps, rate) { s = C.create(ps, rate); s.ids = ps.map(p => p.id); s.sid = Match.session(); run++; busy = false; save(); draw(); }
+function redo() { begin(s.names.map((name, i) => ({ name, id: s.ids[i] })), s.rate); }
 function quit() { s = null; run++; busy = false; save(); draw(); }
 
 /* ---- 丼とサイコロ ---- */
@@ -227,12 +228,13 @@ $('go2').oncontextmenu = e => e.preventDefault();
 $('go2').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); roll(); } };
 $('over').onclick = e => {
   const a = e.target.closest('[data-a]')?.dataset.a; if (!a || !s) return;
-  if (a === 'again') return begin(s.names.map((name, i) => ({ name, id: s.ids[i] })), s.rate);
+  if (a === 'again') return redo();
   if (a === 'quit') return quit();
   if (Date.now() - popAt < 350) return;
   if (a === 'stop') { s.over = true; s.result = null; } else C.next(s);
   save(); draw();
 };
+$('reset').onclick = () => askReset({ sid: s.sid, redo, quit });
 $('help').onclick = () => {
   $('sheet').innerHTML = `<h2 class="glow">ルール</h2><ul><li>1人3回まで振る。役か目が出たら、そこで止まる</li><li>全員が振って、一番弱い人が飲む。並んだら全員飲む</li><li>飲む量は、一番強い人の役で増える</li><li>次の回は、負けた人から振る</li><li>回数の決まりは無し。好きな所で終われる</li></ul>
     <h2 class="glow">強い順</h2><dl class="list">${list()}</dl>

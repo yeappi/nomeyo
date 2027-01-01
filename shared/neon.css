@@ -23,6 +23,9 @@ input{font:inherit;color:inherit}
 .stars i{font-style:normal;color:#8577c4;text-shadow:none}
 .info{font-size:14px;color:var(--soft)}
 .info .stars{font-size:19px;margin-left:5px;vertical-align:-1px}
+.topr{gap:4px;padding:0!important}
+.topr button{height:44px;padding:0 8px}
+.sheet .big small{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:1px}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:480px;max-height:86dvh;overflow:auto;border-radius:24px 24px 0 0;background:#1a1350;color:var(--text);border-top:2.5px solid #ff9cc5;box-shadow:0 -2px 18px var(--pink)}
 dialog::backdrop{background:#060418c0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
