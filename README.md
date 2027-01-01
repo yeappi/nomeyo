@@ -11,3 +11,4 @@
 - `games/masuhai/index.html`：マスハイの画面
 - `games/kings/`：キングスカップ。`engine.js` がルール、`cards.js` がトランプの絵（ほかのゲームでも使える）
 - `games/chinchiro/`：チンチロ。`engine.js` がルール
+- `games/jackpot/`：ジャックポット（シャット・ザ・ボックス）。`engine.js` がルール
