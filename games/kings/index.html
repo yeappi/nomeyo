@@ -104,6 +104,7 @@ input[type=text]:focus{border-color:var(--cyan);outline:0;box-shadow:0 0 10px va
 <main class="app start" id="start">
   <div class="top"><a href="../../">ホーム</a></div>
   <h1 class="glow">キングスカップ</h1>
+  <div id="info"></div>
   <p id="need"></p>
   <div id="rows" style="display:grid;gap:10px"></div>
   <div class="rate tube"><label for="rate">レート<b id="rv" class="glow"></b></label>
@@ -125,11 +126,12 @@ input[type=text]:focus{border-color:var(--cyan);outline:0;box-shadow:0 0 10px va
 <dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
 
 <script src="../../shared/match.js"></script>
+<script src="../../shared/games.js"></script>
 <script src="engine.js"></script>
 <script src="cards.js"></script>
 <script>
 const K = Kings, $ = id => document.getElementById(id), KEY = 'nomeyo.kings', PREF = 'nomeyo.kings.pref';
-const GAMES = ['山手線ゲーム', '古今東西', 'せんだみつおゲーム', 'たけのこニョッキ', '指スマ', '牛タンゲーム', 'しりとり', 'あっち向いてホイ', '早口言葉'];
+const PARTY = ['山手線ゲーム', '古今東西', 'せんだみつおゲーム', 'たけのこニョッキ', '指スマ', '牛タンゲーム', 'しりとり', 'あっち向いてホイ', '早口言葉'];
 const IDEAS = ['英語を使ったらグイ', '名前を呼んだらグイ', '敬語を使ったらグイ', '笑ったらグイ', '右手で飲んだらグイ', 'スマホを触ったらグイ'];
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const write = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} };
@@ -277,7 +279,7 @@ $('over').onclick = e => {
   if (!s.pop || Date.now() - popAt < 650) return; // めくる途中の連打で進まないように
   if (b.dataset.i !== undefined) K.toggle(s, +b.dataset.i);
   if (b.dataset.t) s.pop.text = b.dataset.t;
-  if (a === 'game') { const o = GAMES.filter(g => g !== s.pop.game); s.pop.game = o[Math.floor(Math.random() * o.length)]; }
+  if (a === 'game') { const o = PARTY.filter(g => g !== s.pop.game); s.pop.game = o[Math.floor(Math.random() * o.length)]; }
   if (a === 'done') { if (K.done(s, s.pop.text)) { if (s.pop) popAt = Date.now() - 300; save(); return draw(); } return; }
   save(); drawPop(false);
 };
@@ -292,6 +294,7 @@ $('dlg').onclick = e => {
   if (c || e.target === $('dlg')) $('dlg').close();
   if (c === 'end') { s.over = true; save(); draw(); }
 };
+$('info').innerHTML = gameInfo('キングスカップ');
 draw();
 </script>
 </body>

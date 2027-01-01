@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>チンチロ</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0b30">
+<link rel="icon" href="../../icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/neon.css">
+<style>
+body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-gradient(70% 40% at 100% 22%,#2438c080,transparent),linear-gradient(#110d3c,#25104f 60%,#0e0b30);-webkit-user-select:none;user-select:none}
+.app{height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overflow-x:hidden;
+  padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 14px)}
+.app>*{flex-shrink:0}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
+.top>*{height:44px;display:flex;align-items:center;padding:0 8px;color:inherit;text-decoration:none}
+.cup{height:.9em;width:auto;vertical-align:-.12em;margin:0 .12em;overflow:visible}
+.big{--c:var(--yellow);width:100%;min-height:58px;border-radius:16px;background:color-mix(in srgb,var(--c) 20%,#120a36);font-weight:800;font-size:19px;padding:8px}
+.big:active{background:color-mix(in srgb,var(--c) 50%,#120a36)}
+.big:disabled{background:var(--panel);color:var(--soft);border-color:var(--off);box-shadow:none}
+.sub{--c:#a98bff}
+/* 丼とサイコロ。サイコロは立体で、正面に来た面が目になる */
+.say{text-align:center;min-height:74px;display:flex;flex-direction:column;justify-content:center}
+.say strong{--c:var(--yellow);font-size:38px;line-height:1.2}
+.say span{font-size:15px}
+.bowl{position:relative;width:min(88%,calc(100dvh - 430px));min-width:200px;aspect-ratio:1;margin:0 auto;container-type:inline-size;perspective:420cqw}
+.bowl>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.die{position:absolute;left:50%;top:50%;width:19cqw;height:19cqw;margin:-9.5cqw 0 0 -9.5cqw;transform-style:preserve-3d;will-change:transform}
+.die div{position:absolute;inset:0;border-radius:3.4cqw;background:linear-gradient(140deg,#fff,#e9e0f7);box-shadow:inset 0 0 1.5cqw #b9a8dd;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:2.2cqw;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.die b{border-radius:50%;background:#1c1146;margin:.45cqw}
+.die .one b{background:#f0225f;margin:-1.1cqw}
+.shake .die{animation:jig .13s infinite alternate}
+.shake .die:nth-of-type(2){animation-duration:.11s}.shake .die:nth-of-type(3){animation-duration:.15s}
+@keyframes jig{0%{translate:-2.4cqw 1.6cqw}100%{translate:2.4cqw -1.8cqw}}
+/* この回の成績 */
+.tb{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}
+.tb.few{grid-template-columns:1fr}
+.tb div{display:flex;align-items:baseline;gap:8px;padding:5px 10px;border-radius:9px;background:#15103fc0;font-size:14px;min-width:0}
+.tb .me{background:#4a3f12;box-shadow:inset 0 0 0 1.5px #ffe89a}
+.tb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.tb em{font-style:normal;margin-left:auto;white-space:nowrap;color:#ffc2da;font-weight:700}
+.tb small{white-space:nowrap;color:var(--soft);font-size:12.5px;min-width:3.6em;text-align:right}
+.act{margin-top:auto;padding-top:4px}
+#go2{touch-action:none}
+/* 結果 */
+.pop{position:fixed;inset:0;z-index:4;overflow-y:auto;background:#0b0728ea;display:flex;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 16px)}
+.in{width:100%;max-width:350px;margin:auto;text-align:center}
+.sign{--c:var(--yellow);padding:18px 16px 14px;border-width:4px;border-radius:26px;background:#120a36;animation:lit .45s}
+@keyframes lit{0%,18%,34%{opacity:.25}10%,26%,45%{opacity:1}}
+.sign h2{--c:var(--pink);font-size:29px;line-height:1.3;margin:0;overflow-wrap:anywhere}
+.sign .amt{--c:var(--yellow);font-size:68px;line-height:1.15;display:block}
+.sign p{margin:0 0 8px;font-size:15px;line-height:1.5}
+.res{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px;font-weight:700;padding:4px 2px}
+.res b{--c:var(--cyan);font-size:20px;white-space:nowrap}
+.res.lose{color:#ffb3d2}.res.lose b{--c:var(--pink)}
+.in .big{margin-top:16px}
+/* 開始画面 */
+.start{padding-bottom:0}
+.start h1{--c:var(--pink);font-size:50px;line-height:1.2;margin:0;padding-left:4px}
+.start p{margin:0 0 6px 4px}
+.who{display:flex;flex-wrap:wrap;gap:11px;margin:2px 2px 8px}
+.who button{--c:var(--cyan);min-height:46px;padding:0 16px;background:var(--panel);font-weight:700}
+.who button[aria-pressed=false]{border-color:var(--off);box-shadow:none;color:var(--soft)}
+.rate{--c:var(--yellow);background:var(--panel);padding:10px 16px 8px;margin:0 2px 8px}
+.rate label{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700}
+.rate b{font-size:26px}
+.rate input{width:100%;height:34px;margin:0;accent-color:var(--pink)}
+.ticks{display:flex;justify-content:space-between;font-size:13px}
+.start .act{position:sticky;bottom:0;padding:14px 2px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,#150d42 14px)}
+.list{display:grid;grid-template-columns:auto 1fr auto;gap:7px 12px;margin:0 4px;font-size:15px;line-height:1.45;align-items:baseline}
+.list dt{font-weight:800}.list dd{margin:0;color:var(--soft);font-size:14px}.list dd:nth-of-type(even){color:#ffe89a;font-weight:800;font-size:15px}
+.sheet{padding:22px 20px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h2{font-size:22px;margin:0 0 10px}
+.sheet li{font-size:15px;line-height:1.6}.sheet ul{margin:0 0 14px;padding-left:1.2em}
+.sheet .big{margin-top:16px}
+.quit{width:100%;min-height:48px;margin-top:6px;text-decoration:underline;color:var(--soft)}
+</style>
+</head>
+<body>
+<main class="app start" id="start">
+  <div class="top"><a href="../../">ホーム</a></div>
+  <h1 class="glow">チンチロ</h1>
+  <div id="info"></div>
+  <p id="need" style="font-size:14px"></p>
+  <div class="who" id="who"></div>
+  <div class="rate tube"><label for="rate">1倍で飲む量<b id="rv" class="glow"></b></label>
+    <input type="range" id="rate" min="1" max="4" step="1">
+    <div class="ticks" aria-hidden="true"><span>0.25</span><span>0.5</span><span>0.75</span><span>1</span></div></div>
+  <dl class="list" id="sl" style="margin-bottom:14px"></dl>
+  <div class="act"><button class="big tube" id="go"></button></div>
+</main>
+
+<main class="app" id="play" hidden>
+  <div class="top"><a href="../../">ホーム</a><span id="rd"></span><button id="help">ルール</button></div>
+  <div class="say" id="say" aria-live="polite"></div>
+  <div class="bowl" id="bowl"></div>
+  <div class="tb" id="tb"></div>
+  <div class="act"><button class="big tube" id="go2"></button></div>
+</main>
+<div id="over"></div>
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+
+<script src="../../shared/match.js"></script>
+<script src="../../shared/games.js"></script>
+<script src="engine.js"></script>
+<script>
+const C = Chin, $ = id => document.getElementById(id), KEY = 'nomeyo.chinchiro', PREF = 'nomeyo.chinchiro.pref';
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const write = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} };
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let pref = { off: {}, rate: .25, ...read(PREF) }, s = read(KEY), busy = false, popAt = 0, run = 0;
+if (s && (!s.hands || s.over || !Match.alive(s.sid))) s = null;
+
+function save() {
+  if (s) Match.report(s.sid, 'チンチロ', Object.fromEntries(s.ids.map((id, i) => [id, s.d[i]])));
+  write(KEY, s);
+}
+
+/* ---- 開始画面 ---- */
+const list = () => Object.values(C.HANDS).map(h => `<dt>${h.n}</dt><dd>${h.d}</dd><dd>${h.lose ? '' : h.mult > 1 ? h.mult + '倍' : ''}</dd>`).join('');
+function drawStart() {
+  const l = Players.list(), on = l.filter(p => !pref.off[p.id]);
+  $('need').textContent = l.length < 2 ? `あと${2 - l.length}人追加すると始められる。` : '名前を押すと見学になる。';
+  $('who').innerHTML = l.map(p => `<button class="tube" data-id="${p.id}" aria-pressed="${!pref.off[p.id]}">${escHtml(p.name)}</button>`).join('');
+  $('rate').value = pref.rate * 4; $('rv').innerHTML = cups(pref.rate);
+  $('go').textContent = l.length < 2 ? 'プレイヤー追加' : 'はじめる';
+  $('go').disabled = l.length >= 2 && on.length < 2;
+}
+$('who').onclick = e => { const b = e.target.closest('button'); if (!b) return; pref.off[b.dataset.id] = !pref.off[b.dataset.id]; write(PREF, pref); drawStart(); };
+$('rate').oninput = e => { pref.rate = e.target.value / 4; write(PREF, pref); $('rv').innerHTML = cups(pref.rate); };
+$('go').onclick = () => {
+  const l = Players.list();
+  if (l.length < 2) { Players.add(); return drawStart(); }
+  begin(l.filter(p => !pref.off[p.id]), pref.rate);
+};
+function begin(ps, rate) { s = C.create(ps, rate); s.ids = ps.map(p => p.id); s.sid = Match.session(); run++; busy = false; save(); draw(); }
+function quit() { s = null; run++; busy = false; save(); draw(); }
+
+/* ---- 丼とサイコロ ---- */
+const PIP = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const face = n => `<div class="${n === 1 ? 'one' : ''}" style="transform:${{ 1: '', 6: 'rotateY(180deg)', 2: 'rotateY(90deg)', 5: 'rotateY(-90deg)', 3: 'rotateX(90deg)', 4: 'rotateX(-90deg)' }[n]} translateZ(9.5cqw)">${Array.from({ length: 9 }, (_, i) => PIP[n].includes(i) ? `<b style="grid-area:${Math.floor(i / 3) + 1}/${i % 3 + 1}"></b>` : '').join('')}</div>`;
+const TURN = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0] }; // この目を正面に向ける回転
+const SPOT = [[-15, 9, -16], [15, 6, 21], [-1, -17, 8]];
+$('bowl').innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="in"><stop offset=".3" stop-color="#1c1250"/><stop offset="1" stop-color="#3b2190"/></radialGradient></defs>
+  <circle cx="100" cy="100" r="96" fill="#1a1048"/><circle cx="100" cy="100" r="84" fill="url(#in)"/>
+  <g fill="none" stroke="#ff4a94" stroke-width="3" opacity=".8">${Array.from({ length: 16 }, (_, i) => `<path d="M95 9h10v7h-6" transform="rotate(${i * 22.5} 100 100)"/>`).join('')}</g>
+  <g fill="none"><circle cx="100" cy="100" r="96" stroke="#ffe04d" stroke-width="9" opacity=".25"/><circle cx="100" cy="100" r="96" stroke="#fff3b0" stroke-width="3.5"/><circle cx="100" cy="100" r="80" stroke="#ffe04d" stroke-width="2" opacity=".7"/></g></svg>` +
+  [0, 1, 2].map(() => `<div class="die">${[1, 2, 3, 4, 5, 6].map(face).join('')}</div>`).join('');
+const dice = [...document.querySelectorAll('.die')];
+const pose = (x, y, z, rx, ry, rz, k = 1) => `translate3d(${x}cqw,${y}cqw,${z}cqw) scale(${k}) rotateZ(${rz}deg) rotateX(${rx}deg) rotateY(${ry}deg)`;
+const rest = i => { const [x, y, z] = s && s.spilled && i === 2 ? [50, 34, 40] : SPOT[i], [rx, ry] = TURN[s ? s.dice[i] : i + 4]; return [x, y, 0, rx, ry, z]; };
+const lay = () => dice.forEach((d, i) => { d.getAnimations().forEach(a => a.cancel()); d.style.transform = pose(...rest(i)); });
+function toss() { // 上から落ちて、丼の縁で跳ねながら止まる
+  if (calm) { lay(); return Promise.resolve(); }
+  return Promise.all(dice.map((d, i) => {
+    const e = rest(i), a = Math.random() * 360, R = (k, t) => [Math.cos((a + t) / 57.3) * k, Math.sin((a + t) / 57.3) * k];
+    const sx = Math.random() < .5 ? -1 : 1, [x1, y1] = R(24, 0), [x2, y2] = R(22, 150), [x3, y3] = R(13, 260);
+    d.style.transform = pose(...e);
+    return d.animate([
+      { transform: pose(x1 * .4, y1 * .4 - 30, 70, e[3] + 1080 * sx, e[4] - 900, e[5] + 400), easing: 'ease-in' },
+      { transform: pose(x1, y1, 0, e[3] + 720 * sx, e[4] - 540, e[5] + 250), offset: .25, easing: 'ease-out' },
+      { transform: pose(x2, y2, 14, e[3] + 360 * sx, e[4] - 270, e[5] + 130), offset: .5, easing: 'ease-in-out' },
+      { transform: pose(x3, y3, 0, e[3] + 90 * sx, e[4] - 90, e[5] + 45), offset: .76, easing: 'ease-out' },
+      { transform: pose(...e) },
+    ], { duration: 950 + i * 130 }).finished.catch(() => {});
+  }));
+}
+
+/* ---- 進行 ---- */
+function draw() {
+  $('start').hidden = !!s; $('play').hidden = !s; $('over').innerHTML = '';
+  if (!s) return drawStart();
+  lay(); paint();
+  if (s.over) drawEnd(); else if (s.result) drawResult();
+}
+function paint() {
+  const who = s.i < s.names.length ? C.now(s) : -1, n = s.names.length, h = s.hand;
+  $('rd').textContent = `${s.round}回目`;
+  $('say').innerHTML = !h ? `<strong class="glow" style="font-size:27px">${escHtml(s.names[C.now(s)])}から</strong><span>役が出るまで、3回まで振れる</span>`
+    : s.throws ? `<strong class="glow" style="--c:#a98bff;font-size:30px">役なし</strong><span>${escHtml(s.names[s.by])}、あと${C.THROWS - s.throws}回</span>`
+    : `<strong class="glow" style="--c:var(--${{ hifumi: 'pink', spill: 'pink', none: 'pink', eye: 'cyan' }[h.k] || 'yellow'})">${C.handName(h)}</strong><span>${escHtml(s.names[s.by])}</span>`;
+  $('tb').className = 'tb' + (n < 5 ? ' few' : '');
+  $('tb').innerHTML = s.names.map((_, k) => (s.start + k) % n).map(i => `<div class="${i === who ? 'me' : ''}"><span>${escHtml(s.names[i])}</span><em>${s.hands[i] ? C.handName(s.hands[i]) : ''}</em><small>${cups(s.d[i])}</small></div>`).join('');
+  $('go2').disabled = busy || who < 0;
+  $('go2').textContent = who < 0 ? '結果は…' : `${s.names[who]}が振る（${s.throws + 1}回目）`;
+}
+async function roll() {
+  if (!s || busy || s.result || s.over) return;
+  const before = s.d.slice(), id = run;
+  if (!C.roll(s)) return;
+  busy = true; save();
+  $('bowl').classList.remove('shake');
+  $('go2').disabled = true; $('say').innerHTML = '<span>チンチロ…</span>';
+  await toss();
+  if (id !== run || !s) return; // 途中でやめた
+  const after = s.d; s.d = before; busy = false; paint(); s.d = after; // 飲んだ量は、結果を見せてから増やす
+  if (navigator.vibrate) navigator.vibrate(s.throws ? 12 : ['pinzoro', 'arashi', 'shigoro'].includes(s.hand.k) ? [60, 40, 60, 40, 160] : 25);
+  if (s.result) setTimeout(() => { if (id === run && s && s.result) { paint(); drawResult(); } }, calm ? 300 : 1100);
+}
+function drawResult() {
+  const r = s.result, names = r.losers.map(i => escHtml(s.names[i])).join('と');
+  const why = !r.losers.length ? '' : [r.win > 1 ? `${escHtml(s.names[r.top])}の${C.HANDS[s.hands[r.top].k].n}で${r.win}倍` : '', r.lose > 1 ? 'ヒフミで負けて2倍' : ''].filter(Boolean).join('、');
+  popAt = Date.now();
+  const rows = s.names.map((x, i) => i).sort((a, b) => s.hands[b].rank - s.hands[a].rank);
+  $('over').innerHTML = `<div class="pop" role="dialog"><div class="in"><div class="sign tube">${r.losers.length ? `<h2 class="glow">${names}が飲む</h2><b class="amt glow">${cups(r.amt)}</b>` : '<h2 class="glow" style="--c:var(--cyan);margin-bottom:8px">ワカレ（引き分け）</h2>'}
+    ${why ? `<p>${why}</p>` : ''}${rows.map(i => `<div class="res${r.losers.includes(i) ? ' lose' : ''}"><span>${escHtml(s.names[i])}</span><b class="glow">${C.handName(s.hands[i])}</b></div>`).join('')}</div>
+    <button class="big tube" data-a="next">${r.losers.length ? '飲んだ、もう1回' : 'もう1回'}</button><button class="big sub tube" data-a="stop">ここで終わる</button></div></div>`;
+}
+function drawEnd() {
+  const r = s.names.map((x, i) => [x, s.d[i]]).sort((a, b) => b[1] - a[1]);
+  $('over').innerHTML = `<div class="pop" role="dialog"><div class="in"><div class="sign tube"><h2 class="glow" style="--c:var(--cyan);margin-bottom:8px">おつかれ！</h2>
+    ${r.map(([x, d]) => `<div class="res"><span>${escHtml(x)}</span><b class="glow" style="--c:var(--pink);font-size:26px">${cups(d)}</b></div>`).join('')}</div>
+    <button class="big tube" data-a="again">最初から</button><button class="big sub tube" data-a="quit">閉じる</button></div></div>`;
+}
+// 押している間は丼を振り、離すと投げる
+const shake = on => { if (!busy) $('bowl').classList.toggle('shake', on && !calm); };
+let held = false;
+$('go2').onpointerdown = e => { if ($('go2').disabled) return; held = true; try { $('go2').setPointerCapture(e.pointerId); } catch (x) {} shake(true); };
+$('go2').onpointerup = () => { if (!held) return; held = false; roll(); };
+$('go2').onpointercancel = () => { held = false; shake(false); };
+$('go2').oncontextmenu = e => e.preventDefault();
+$('go2').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); roll(); } };
+$('over').onclick = e => {
+  const a = e.target.closest('[data-a]')?.dataset.a; if (!a || !s) return;
+  if (a === 'again') return begin(s.names.map((name, i) => ({ name, id: s.ids[i] })), s.rate);
+  if (a === 'quit') return quit();
+  if (Date.now() - popAt < 350) return;
+  if (a === 'stop') { s.over = true; s.result = null; } else C.next(s);
+  save(); draw();
+};
+$('help').onclick = () => {
+  $('sheet').innerHTML = `<h2 class="glow">ルール</h2><ul><li>1人3回まで振る。役か目が出たら、そこで止まる</li><li>全員が振って、一番弱い人が飲む。並んだら全員飲む</li><li>飲む量は、一番強い人の役で増える</li><li>次の回は、負けた人から振る</li><li>回数の決まりは無し。好きな所で終われる</li></ul>
+    <h2 class="glow">強い順</h2><dl class="list">${list()}</dl>
+    <button class="big tube" data-c="x">閉じる</button><button class="quit" data-c="end">ここで終わりにする</button>`;
+  $('dlg').showModal(); $('dlg').scrollTop = 0;
+};
+$('dlg').onclick = e => {
+  const c = e.target.dataset.c;
+  if (c || e.target === $('dlg')) $('dlg').close();
+  if (c === 'end') { s.over = true; s.result = null; run++; busy = false; save(); draw(); }
+};
+$('sl').innerHTML = list();
+$('info').innerHTML = gameInfo('チンチロ');
+draw();
+</script>
+</body>
+</html>

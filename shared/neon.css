@@ -18,6 +18,11 @@ input{font:inherit;color:inherit}
 /* ネオン管の枠。--c で色を変える */
 .tube{border:2.5px solid color-mix(in srgb,var(--c,var(--yellow)) 55%,#fff);border-radius:16px;
   box-shadow:0 0 5px var(--c,var(--yellow)),0 0 16px color-mix(in srgb,var(--c,var(--yellow)) 60%,transparent),inset 0 0 5px var(--c,var(--yellow)),inset 0 0 14px color-mix(in srgb,var(--c,var(--yellow)) 35%,transparent)}
+/* 飲む量の★ */
+.stars{color:#ffe04d;font-size:12px;letter-spacing:.5px;line-height:1;white-space:nowrap;text-shadow:0 0 6px #ffb02e}
+.stars i{font-style:normal;color:#8577c4;text-shadow:none}
+.info{font-size:14px;color:var(--soft)}
+.info .stars{font-size:19px;margin-left:5px;vertical-align:-1px}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:480px;max-height:86dvh;overflow:auto;border-radius:24px 24px 0 0;background:#1a1350;color:var(--text);border-top:2.5px solid #ff9cc5;box-shadow:0 -2px 18px var(--pink)}
 dialog::backdrop{background:#060418c0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

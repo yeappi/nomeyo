@@ -139,6 +139,7 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
 <main class="app start" id="start">
   <div class="top"><a href="../../">ホーム</a></div>
   <h1 class="glow">マスハイ</h1>
+  <div id="info"></div>
   <p id="need"></p>
   <div class="who" id="who"></div>
   <div class="rate tube"><label for="rate">溜まり分1につき<b id="rv" class="glow"></b></label>
@@ -166,6 +167,7 @@ body{background:radial-gradient(70% 34% at 0 62%,#8a1f7c70,transparent),radial-g
 <dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
 
 <script src="../../shared/match.js"></script>
+<script src="../../shared/games.js"></script>
 <script src="engine.js"></script>
 <script>
 const M = Masuhai, $ = id => document.getElementById(id), KEY = 'nomeyo.masuhai';
@@ -411,6 +413,7 @@ $('dlg').onclick = e => {
   if (c || e.target === $('dlg')) $('dlg').close();
   if (c === 'quit') quit();
 };
+$('info').innerHTML = gameInfo('マスハイ');
 draw();
 </script>
 </body>
