@@ -18,24 +18,14 @@
 .home{position:relative;height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column;
   padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 20px)}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-header button{height:46px;border-radius:23px;padding:0 18px;font-size:16px;font-weight:700;background:#0e0b30d9}
+header a{display:flex;align-items:center;justify-content:center;color:inherit;text-decoration:none;height:46px;border-radius:23px;padding:0 18px;font-size:16px;font-weight:700;background:#0e0b30d9}
 #count{--c:var(--cyan);font-size:20px;min-width:74px}
 #add{--c:var(--pink)}
-#count.bump{animation:bump .3s}
-@keyframes bump{40%{transform:scale(1.18)}}
-#add:disabled{opacity:.45}
 .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 12px;margin-top:34px}
 .app{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;text-shadow:0 1px 4px #000c}
 .app svg{width:66px;height:66px;border-radius:16px;display:block;box-shadow:0 0 0 1.5px #ffffff30,0 0 18px #ff4a9466}
 .app:active svg{filter:brightness(1.5)}
-.sheet{padding:22px 20px calc(env(safe-area-inset-bottom) + 20px)}
-.sheet h2{margin:0 0 14px;font-size:21px}
-.row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.row input{flex:1;min-width:0;height:48px;border:2px solid var(--off);border-radius:12px;padding:0 14px;font-size:17px;background:var(--night)}
-.row input:focus{border-color:var(--cyan);outline:0;box-shadow:0 0 10px var(--cyan)}
-.row button{height:48px;padding:0 12px;color:#ff9cc5;font-weight:700;font-size:15px}
-.row button:disabled{opacity:.35}
-.done{width:100%;height:52px;font-weight:800;font-size:17px;margin-top:10px}
+.dock{margin-top:auto;align-self:center;padding:12px 20px 10px;border-radius:28px;background:#0e0b30b8;box-shadow:inset 0 0 0 1.5px #ffffff26}
 </style>
 </head>
 <body>
@@ -71,51 +61,25 @@ header button{height:46px;border-radius:23px;padding:0 18px;font-size:16px;font-
 </svg>
 <div class="home">
   <header>
-    <button id="count" class="tube" aria-label="プレイヤーの一覧を開く"></button>
-    <button id="add" class="tube">プレイヤー追加</button>
+    <a id="count" class="tube" href="match/"></a>
+    <a id="add" class="tube" href="match/#add">プレイヤー追加</a>
   </header>
   <nav class="apps" id="apps" aria-label="ゲーム"></nav>
+  <nav class="dock" id="dock" aria-label="管理"></nav>
 </div>
-<dialog id="dlg" aria-labelledby="dt"><div class="sheet">
-  <h2 id="dt" class="glow">プレイヤー</h2><div id="rows"></div>
-  <button class="done tube" id="done">閉じる</button>
-</div></dialog>
-
-<script src="shared/players.js"></script>
+<script src="shared/match.js"></script>
 <script>
 // ゲームを足すときは、games/ にフォルダを作ってここに1行足す
 const GAMES = [
   { name: 'マスハイ', url: 'games/masuhai/', icon: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#150c3c"/><g fill="none" stroke-linejoin="round" ><g stroke="#ffe04d" stroke-width="6.760000000000001" opacity=".3"><rect x="9" y="9" width="46" height="46" rx="7"/></g><g stroke="#ffe04d" stroke-width="2.6"><rect x="9" y="9" width="46" height="46" rx="7"/></g><g stroke="#fff" stroke-width="0.9099999999999999" opacity=".85"><rect x="9" y="9" width="46" height="46" rx="7"/></g></g><g fill="none" stroke-linejoin="round" ><g stroke="#ff4a94" stroke-width="6.24" opacity=".3"><rect x="17" y="17" width="30" height="30" rx="4"/></g><g stroke="#ff4a94" stroke-width="2.4"><rect x="17" y="17" width="30" height="30" rx="4"/></g><g stroke="#fff" stroke-width="0.84" opacity=".85"><rect x="17" y="17" width="30" height="30" rx="4"/></g></g><g fill="none" stroke-linejoin="round" transform="rotate(-14 27 28)"><g stroke="#3fdcff" stroke-width="4.9399999999999995" opacity=".3"><rect x="22" y="23" width="11" height="11" rx="2"/></g><g stroke="#3fdcff" stroke-width="1.9"><rect x="22" y="23" width="11" height="11" rx="2"/></g><g stroke="#fff" stroke-width="0.6649999999999999" opacity=".85"><rect x="22" y="23" width="11" height="11" rx="2"/></g></g><g fill="none" stroke-linejoin="round" transform="rotate(18 37 37)"><g stroke="#3fdcff" stroke-width="4.9399999999999995" opacity=".3"><rect x="31" y="31" width="11" height="11" rx="2"/></g><g stroke="#3fdcff" stroke-width="1.9"><rect x="31" y="31" width="11" height="11" rx="2"/></g><g stroke="#fff" stroke-width="0.6649999999999999" opacity=".85"><rect x="31" y="31" width="11" height="11" rx="2"/></g></g></svg>` },
 ];
+const MATCH = { name: 'マッチ管理', url: 'match/', icon: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#150c3c"/><g fill="none" stroke-linejoin="round" stroke-linecap="round"><g stroke="#ffe04d" stroke-width="6.5" opacity=".3"><path d="M25 53V29h14v24z"/></g><g stroke="#ffe04d" stroke-width="2.5"><path d="M25 53V29h14v24z"/></g><g stroke="#fff" stroke-width="0.875" opacity=".85"><path d="M25 53V29h14v24z"/></g></g><g fill="none" stroke-linejoin="round" stroke-linecap="round"><g stroke="#3fdcff" stroke-width="5.9799999999999995" opacity=".3"><path d="M11 53V39h10v14z"/></g><g stroke="#3fdcff" stroke-width="2.3"><path d="M11 53V39h10v14z"/></g><g stroke="#fff" stroke-width="0.8049999999999999" opacity=".85"><path d="M11 53V39h10v14z"/></g></g><g fill="none" stroke-linejoin="round" stroke-linecap="round"><g stroke="#ff4a94" stroke-width="5.9799999999999995" opacity=".3"><path d="M43 53V44h10v9z"/></g><g stroke="#ff4a94" stroke-width="2.3"><path d="M43 53V44h10v9z"/></g><g stroke="#fff" stroke-width="0.8049999999999999" opacity=".85"><path d="M43 53V44h10v9z"/></g></g><g fill="none" stroke-linejoin="round" stroke-linecap="round"><g stroke="#ff8a3c" stroke-width="5.2" opacity=".3"><path d="M24 22l-2-11 6 5 4-7 4 7 6-5-2 11z"/></g><g stroke="#ff8a3c" stroke-width="2"><path d="M24 22l-2-11 6 5 4-7 4 7 6-5-2 11z"/></g><g stroke="#fff" stroke-width="0.7" opacity=".85"><path d="M24 22l-2-11 6 5 4-7 4 7 6-5-2 11z"/></g></g></svg>` };
 const $ = id => document.getElementById(id);
-$('apps').innerHTML = GAMES.map(g => `<a class="app" href="${g.url}">${g.icon}<span>${g.name}</span></a>`).join('');
-
-function draw() {
-  const n = Players.list().length;
-  $('count').textContent = n + '人';
-  $('add').disabled = n >= Players.MAX;
-}
-function rows() {
-  const l = Players.list();
-  $('rows').replaceChildren(...l.map((p, i) => {
-    const r = document.createElement('div'); r.className = 'row';
-    const inp = document.createElement('input');
-    inp.value = p.name; inp.maxLength = 10; inp.setAttribute('aria-label', (i + 1) + '人目の名前');
-    inp.onchange = () => { Players.rename(i, inp.value); inp.value = Players.list()[i].name; };
-    const b = document.createElement('button'); b.textContent = '外す'; b.disabled = l.length < 2;
-    b.onclick = () => { Players.remove(i); rows(); draw(); };
-    r.append(inp, b); return r;
-  }));
-}
-$('add').onclick = () => {
-  Players.add(); draw();
-  const c = $('count'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
-};
-$('count').onclick = () => { rows(); $('dlg').showModal(); $('done').focus(); };
-$('done').onclick = () => $('dlg').close();
-$('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };
-addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
-draw();
+const app = g => `<a class="app" href="${g.url}">${g.icon}<span>${g.name}</span></a>`;
+$('apps').innerHTML = GAMES.map(app).join('');
+$('dock').innerHTML = app(MATCH);
+$('count').textContent = Players.list().length + '人';
+$('count').setAttribute('aria-label', `プレイヤー${Players.list().length}人。マッチ管理を開く`);
 </script>
 </body>
 </html>

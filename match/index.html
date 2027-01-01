@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>マッチ管理</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0b30">
+<link rel="icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/neon.css">
+<style>
+body{overflow:auto;background:radial-gradient(70% 300px at 100% 120px,#2438c070,transparent),radial-gradient(80% 340px at 0 520px,#8a1f7c55,transparent),linear-gradient(#110d3c,#1c0f4a) fixed}
+main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 30px)}
+.top a{display:inline-flex;height:44px;align-items:center;padding:0 8px;font-size:15px;font-weight:600;color:inherit;text-decoration:none}
+h1{--c:var(--cyan);font-size:34px;line-height:1.3;margin:2px 0 4px 6px}
+.sum{margin:0 0 14px 7px;font-size:15px;color:var(--soft)}
+h2{--c:var(--pink);font-size:20px;margin:30px 0 10px 6px}
+.cup{height:.9em;width:auto;vertical-align:-.12em;margin:0 .12em;overflow:visible}
+/* 誰がどれだけ飲んだか */
+.p{display:block;width:100%;text-align:left;padding:10px 4px;border-bottom:1px solid #3b2f7a}
+.p .l{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.p .n{font-size:17px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p .n small{font-size:13px;font-weight:600;color:var(--soft);margin-left:8px}
+.p b{font-family:var(--neon);font-weight:800;font-size:27px;line-height:1.2;white-space:nowrap}
+.bar{height:6px;border-radius:3px;margin-top:5px;background:#241b5c}
+.bar i{display:block;height:100%;border-radius:3px;background:color-mix(in srgb,var(--c) 70%,#fff);box-shadow:0 0 9px var(--c);min-width:6px}
+.p.out{opacity:.6}
+.add{display:flex;gap:10px;margin:16px 2px 0}
+input[type=text]{flex:1;min-width:0;width:100%;height:50px;border:2px solid var(--off);border-radius:14px;padding:0 14px;font-size:17px;background:var(--night)}
+input[type=text]:focus{border-color:var(--cyan);outline:0;box-shadow:0 0 10px var(--cyan)}
+.b{--c:var(--yellow);min-height:50px;padding:6px 18px;font-weight:800;font-size:16px;border-radius:14px;background:color-mix(in srgb,var(--c) 20%,#120a36)}
+.b:active{background:color-mix(in srgb,var(--c) 50%,#120a36)}
+.b:disabled{border-color:var(--off);box-shadow:none;color:var(--soft);background:var(--panel)}
+.w{width:100%;min-height:56px;font-size:18px}
+.empty{margin:0 6px;font-size:15px;line-height:1.6;color:var(--soft)}
+.g{padding:9px 4px;border-bottom:1px solid #3b2f7a;font-size:15px;line-height:1.55}
+.g strong{margin-right:8px}.g span{color:var(--soft)}
+.g .d{display:flex;flex-wrap:wrap;gap:0 14px}
+.h{display:block;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid #3b2f7a}
+.h strong{display:block;font-size:17px}.h span{font-size:14px;color:var(--soft)}
+.sheet{padding:22px 18px calc(env(safe-area-inset-bottom) + 20px)}
+.sheet h2{margin:0 0 14px}
+.sheet .stack{display:grid;gap:12px;margin-top:16px}
+.why{display:flex;flex-wrap:wrap;gap:11px;margin-bottom:16px}
+.why button{--c:var(--pink);min-height:44px;padding:0 14px;border-radius:13px;font-weight:700;font-size:15px;background:var(--panel)}
+.why button[aria-pressed=false]{border-color:var(--off);box-shadow:none}
+.why button[aria-pressed=true]{background:#5a1648}
+/* 結果 */
+.end{--c:var(--yellow);border-width:4px;border-radius:26px;background:#120a36;padding:20px 16px 14px;animation:lit .5s}
+@keyframes lit{0%,18%,34%{opacity:.25}10%,26%,45%{opacity:1}}
+.end h2{--c:var(--cyan);margin:0;text-align:center;font-size:20px}
+.end .r{--c:var(--pink);text-align:center;font-size:33px;line-height:1.3;margin:6px 0 4px;overflow-wrap:anywhere}
+.end .sum{text-align:center;margin:0 0 6px}
+.end .p:last-child{border:0}
+.full{max-width:none;width:100%;height:100dvh;max-height:none;border:0;border-radius:0;background:radial-gradient(80% 50% at 50% 35%,#5a1a80,#170d42 75%)}
+.full>div{max-width:400px;margin:auto;padding:calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 24px)}
+.full .b{margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="../">ホーム</a></div>
+  <h1 class="glow">マッチ管理</h1>
+  <p class="sum" id="sum"></p>
+  <div id="rank"></div>
+  <form class="add" id="add"><input type="text" id="name" maxlength="10" placeholder="名前" aria-label="追加する人の名前" autocomplete="off" enterkeyhint="done"><button class="b tube" id="addb">追加</button></form>
+  <div style="margin:26px 2px 0"><button class="b w tube" id="fin" style="--c:var(--pink)">マッチを終わらせる</button></div>
+  <section id="games"></section>
+  <section id="hist"></section>
+</main>
+<dialog id="sheet"><div class="sheet" id="sb"></div></dialog>
+<dialog id="full" class="full"><div id="fb"></div></dialog>
+
+<script src="../shared/match.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const span = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + '分' : Math.floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : ''); };
+const clock = t => new Date(t).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+const day = t => new Date(t).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' });
+const sumCups = m => Match.ranking(m).reduce((a, p) => a + p.cups, 0);
+
+function rankHtml(m, tap) {
+  const r = Match.ranking(m), top = Math.max(...r.map(p => p.cups), 0);
+  return r.map(p => {
+    const tag = tap ? 'button' : 'div';
+    return `<${tag} class="p${p.out ? ' out' : ''}"${tap ? ` data-id="${p.id}"` : ''} style="--c:var(--${p.cups && p.cups === top ? 'yellow' : 'pink'})">
+      <div class="l"><span class="n">${escHtml(p.name)}${p.out ? '<small>帰った</small>' : ''}</span><b>${cups(p.cups)}</b></div>
+      <div class="bar">${p.cups ? `<i style="width:${p.cups / top * 100}%"></i>` : ''}</div></${tag}>`;
+  }).join('');
+}
+const gamesHtml = m => m.games.slice().reverse().map(g => `<div class="g"><strong>${escHtml(g.game)}</strong><span>${clock(g.at)}</span>
+  <div class="d">${m.players.filter(p => p.id in g.cups).map(p => `<span>${escHtml(p.name)} ${cups(g.cups[p.id])}</span>`).join('')}</div></div>`).join('');
+
+function draw() {
+  const m = Match.current(), n = Players.list().length, h = Match.history();
+  $('sum').innerHTML = m.start ? `${m.games.length}ゲーム、${span(Date.now() - m.start)}経過、全員で${cups(sumCups(m))}` : n ? 'ゲームを始めると、ここに飲んだ量が出る' : '';
+  $('rank').innerHTML = m.players.length ? rankHtml(m, true) : '<p class="empty">まだ誰もいない。名前を入れて追加する。</p>';
+  $('addb').disabled = $('name').disabled = n >= Players.MAX;
+  $('fin').disabled = !m.games.length;
+  $('games').innerHTML = m.games.length ? '<h2 class="glow">このマッチのゲーム</h2>' + gamesHtml(m) : '';
+  $('hist').innerHTML = h.length ? '<h2 class="glow">過去のマッチ</h2>' + h.map((x, i) => `<button class="h" data-h="${i}"><strong>${escHtml(x.reason || '理由なし')}</strong><span>${day(x.start)} ${clock(x.start)}、${x.games.length}ゲーム、一番飲んだのは${escHtml(Match.ranking(x)[0].name)} ${cups(Match.ranking(x)[0].cups)}</span></button>`).join('') : '';
+}
+$('add').onsubmit = e => { e.preventDefault(); Players.add($('name').value); $('name').value = ''; draw(); $('name').focus(); };
+
+/* ---- 1人の編集 ---- */
+$('rank').onclick = e => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  const id = b.dataset.id, p = Match.ranking(Match.current()).find(x => x.id === id);
+  $('sb').innerHTML = `<h2 class="glow">${escHtml(p.name)}</h2><input type="text" id="rn" maxlength="10" aria-label="名前" value="${escHtml(p.name)}" autocomplete="off">
+    <div class="stack"><button class="b w tube" data-a="save">名前を保存</button>
+    <button class="b w tube" style="--c:#a98bff" data-a="${p.out ? 'back' : 'out'}">${p.out ? '戻ってきた' : p.cups ? '帰った（記録は残す）' : '外す'}</button></div>`;
+  $('sb').onclick = ev => {
+    const a = ev.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'save') Players.rename(id, $('rn').value);
+    if (a === 'out') Players.remove(id);
+    if (a === 'back') Players.back(id);
+    $('sheet').close(); draw();
+  };
+  $('sheet').showModal(); $('sb').querySelector('.b').focus();
+};
+
+/* ---- マッチを終わらせる ---- */
+$('fin').onclick = () => {
+  const why = [...Players.list().map(p => p.name + 'が限界'), 'タイムオーバー！', '終電', '閉店', '全員限界'];
+  let pick = '';
+  $('sb').innerHTML = `<h2 class="glow">終わる理由</h2><div class="why">${why.map((w, i) => `<button class="tube" data-w="${i}" aria-pressed="false">${escHtml(w)}</button>`).join('')}</div>
+    <input type="text" id="ow" maxlength="40" placeholder="自分で書く" aria-label="理由を自分で書く" autocomplete="off">
+    <div class="stack"><button class="b w tube" style="--c:var(--pink)" data-a="end">終わらせる</button><button class="b w tube" style="--c:#a98bff" data-a="no">まだ飲む</button></div>`;
+  const mark = () => $('sb').querySelectorAll('[data-w]').forEach(x => x.setAttribute('aria-pressed', why[x.dataset.w] === pick));
+  $('ow').oninput = () => { pick = ''; mark(); };
+  $('sb').onclick = e => {
+    const w = e.target.closest('[data-w]'), a = e.target.closest('[data-a]')?.dataset.a;
+    if (w) { pick = pick === why[w.dataset.w] ? '' : why[w.dataset.w]; $('ow').value = ''; mark(); }
+    if (a) $('sheet').close();
+    if (a === 'end') { const m = Match.end(pick || $('ow').value); draw(); result(m, true); }
+  };
+  $('sheet').showModal(); $('sb').querySelector('[data-w]').focus();
+};
+function result(m, now) {
+  $('fb').innerHTML = `<div class="end tube"><h2 class="glow">${now ? 'マッチ終了' : day(m.start) + 'のマッチ'}</h2><div class="r glow">${escHtml(m.reason || 'おつかれ！')}</div>
+    <p class="sum">${m.games.length}ゲーム、${span(m.end - m.start)}、全員で${cups(sumCups(m))}</p>${rankHtml(m)}</div>
+    ${now ? '' : '<h2 class="glow">ゲームごと</h2>' + gamesHtml(m)}
+    <button class="b w tube" id="fc">${now ? '次のマッチへ' : '閉じる'}</button>`;
+  $('full').showModal(); $('full').scrollTop = 0;
+  $('fc').onclick = () => $('full').close();
+}
+$('hist').onclick = e => { const b = e.target.closest('[data-h]'); if (b) result(Match.history()[b.dataset.h], false); };
+$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
+draw();
+setInterval(() => { if (Match.current().start) draw(); }, 60000);
+if (location.hash === '#add') $('name').focus();
+</script>
+</body>
+</html>

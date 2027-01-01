@@ -4,6 +4,7 @@
 
 - `index.html`：ホーム画面。ゲームを足すときは `GAMES` に1行足す
 - `shared/neon.css`：全画面共通のネオン配色と枠
-- `shared/players.js`：全ゲーム共通のプレイヤー
+- `shared/match.js`：プレイヤーと、ゲームをまたいだ飲んだ量の記録。ゲーム側の使い方は先頭のコメント
+- `match/index.html`：マッチ管理（プレイヤー、結果、終了理由、過去のマッチ）
 - `games/masuhai/engine.js`：マスハイのルールとマスの枚数
 - `games/masuhai/index.html`：マスハイの画面
